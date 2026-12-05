@@ -235,9 +235,12 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-grid button{padding:7px 3px;min-height:38px;font-size:13px;border-radius:10px}
 .studio-home-grid button[aria-pressed=true]{background:var(--soft);border-color:#90769a;color:var(--text)}
 #apphead{display:block}
-.studio-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-@media(min-width:660px){.studio-shortcuts{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.studio-shortcuts :is(button,a){display:grid;place-items:center;min-height:33px;padding:4px 1px;text-align:center;text-decoration:none;white-space:nowrap;font-size:11px;border-radius:8px;line-height:1.15}
+.studio-shortcuts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:min(100%,390px);margin-inline:auto}
+.studio-shortcuts .studio-shortcut{position:relative;display:grid;place-items:center;min-width:0;min-height:38px;border:0;border-radius:8px;padding:0;background:transparent;color:var(--text);text-decoration:none}
+.studio-shortcut::before{content:"";position:absolute;inset:auto;width:min(100%,33px);aspect-ratio:1;border:1px solid var(--line);border-radius:50%;background:var(--panel);pointer-events:none}
+.studio-shortcut svg{position:relative;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.studio-shortcut:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.studio-shortcut:active:not(:disabled)::before{background:var(--panel3)}
 .studio-context{display:flex;align-items:center;gap:7px;margin-top:8px}
 .studio-context .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:16px}
 .studio-lock,.studio-profile-edit{padding:4px 8px;min-height:32px;font-size:12px}
@@ -417,21 +420,32 @@ const studioHistory=[];
 function studioRead(key){try{return localStorage.getItem(key)||''}catch(_){return ''}}
 function studioReadObject(key){try{return JSON.parse(studioRead(key))||{}}catch(_){return {}}}
 function studioHttps(value){try{const u=new URL(String(value||'').trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch(_){return ''}}
-function studioMail(value){const v=String(value||'').trim();return studioHttps(v)||(/^[^\s@,;?&#]+@[^\s@,;?&#]+\.[^\s@,;?&#]+$/.test(v)&&!v.includes(':')?'mailto:'+v:'')}
 function studioPortrait(value){return /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(value||''))?value:''}
 function studioProfile(){
  const local=studioReadObject(studioProfileKey),tracker=studioReadObject('statsTrackerPolyBuzzProfileMeta:main');
- return {name:local.name||tracker.username||'Naila',uid:local.uid||tracker.uid||'',level:local.level||'',avatar:studioPortrait(local.avatar)||studioPortrait(tracker.avatarDataUrl),mail:local.mail||'',share:studioHttps(local.share)||studioHttps(studioRead('statsTrackerPolyBuzzShareUrl:main')),profile:studioHttps(local.profile)||studioHttps(studioRead('statsTrackerPolyBuzzProfileUrl:main'))};
+ return {name:local.name||tracker.username||'Naila',uid:local.uid||tracker.uid||'',level:local.level||'',avatar:studioPortrait(local.avatar)||studioPortrait(tracker.avatarDataUrl),share:studioHttps(local.share)||studioHttps(studioRead('statsTrackerPolyBuzzShareUrl:main')),profile:studioHttps(local.profile)||studioHttps(studioRead('statsTrackerPolyBuzzProfileUrl:main'))};
 }
 function studioLock(){return '<button class="button studio-lock" id="studioLockButton" type="button" aria-label="vergrendel studio">🔒</button>'}
+const studioShortcutIcons={
+ backup:'<rect x="3.5" y="4.25" width="17" height="4.5" rx="1"/><path d="M5 8.75v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10M10 12.5h4"/>',
+ dot:'<path d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0Z"/><path d="M9 10.25v1.5m6-1.5v1.5m-5.3 2.4a3.1 3.1 0 0 0 4.6 0"/>',
+ tracker:'<path d="M4.5 4.5V19.5h15m-12-5 4-4 3 2.5 5-6"/>',
+ share:'<path d="M10.6 13.4a4 4 0 0 0 5.7.1l2.8-2.8a4 4 0 1 0-5.7-5.7l-1.6 1.6m1.6 4a4 4 0 0 0-5.7-.1l-2.8 2.8a4 4 0 1 0 5.7 5.7l1.6-1.6"/>',
+ profile:'<circle cx="12" cy="8" r="3.3"/><path d="M5.8 19.2c.7-3.4 3-5.2 6.2-5.2s5.5 1.8 6.2 5.2"/>',
+ renew:'<path d="M20 6v5h-5m3.2 4.5a7 7 0 1 1-.2-7.2L20 11"/>',
+ back:'<path d="m14.75 5.5-6 6.5 6 6.5"/>',
+ home:'<path d="m3.5 11 8.5-7 8.5 7m-2.25-1.7v10h-4V14h-4.5v5.3h-4v-10"/>'
+};
 function studioBar(label){
  const p=studioProfile();
- const button=(label,attr)=>'<button type="button" class="button" '+attr+'>'+label+'</button>';
- const link=(label,href,field)=>href?'<a class="button" href="'+esc(href)+'"'+(href.startsWith('mailto:')?'':' target="_blank" rel="noopener noreferrer"')+'>'+label+'</a>':button(label,'data-studio-prefs="'+field+'"');
+ const icon=key=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+studioShortcutIcons[key]+'</svg>';
+ const attrs=label=>' class="studio-shortcut" aria-label="'+esc(label)+'" title="'+esc(label)+'" ';
+ const button=(key,label,attr)=>'<button type="button"'+attrs(label)+attr+'>'+icon(key)+'</button>';
+ const link=(key,label,href,field)=>href?'<a'+attrs(label)+'href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+icon(key)+'</a>':button(key,label,'data-studio-prefs="'+field+'"');
  head.innerHTML='<nav class="studio-shortcuts" aria-label="studio snelkoppelingen">'+
-  button('backup','data-nav="data"')+link('my mail',studioMail(p.mail),'mail')+link('my tracker','https://nnharmony.github.io/bot-stats/','tracker')+
-  link('my sharelink',p.share,'share')+link('my profile',p.profile,'profile')+button('renew','data-studio-renew="1"')+
-  button('back','data-studio-back="1" '+(studioHistory.length?'':'disabled'))+button('home','data-nav="catalog"')+'</nav>'+
+  button('backup','backup','data-nav="data"')+link('dot','ChatGPT','https://chatgpt.com/')+link('tracker','my tracker','https://nnharmony.github.io/bot-stats/')+
+  link('share','my sharelink',p.share,'share')+link('profile','my profile',p.profile,'profile')+button('renew','renew','data-studio-renew="1"')+
+  button('back','back','data-studio-back="1" '+(studioHistory.length?'':'disabled'))+button('home','home','data-nav="catalog"')+'</nav>'+
   (label?'<div class="studio-context"><div class="brand">'+esc(label)+'</div><span class="saveflag" id="saveflag"></span>'+studioLock()+'</div>':'');
 }
 function studioProfileHTML(){
@@ -447,7 +461,7 @@ function studioEditProfile(field){
  dialog.id='studioPrefs';
  const input=(key,label,type='text',extra='')=>'<label>'+label+'<input type="'+type+'" name="'+key+'" value="'+esc(p[key])+'" '+extra+'></label>';
  dialog.innerHTML='<form><h2>profile & links</h2>'+input('name','naam','text','maxlength="80"')+input('uid','UID','text','maxlength="80"')+input('level','creator level (optioneel)','text','maxlength="12"')+
-  '<label>profielfoto<input type="file" name="portrait" accept="image/*"></label>'+input('mail','my mail (mailadres of webmail-link)','text','maxlength="500"')+
+  '<label>profielfoto<input type="file" name="portrait" accept="image/*"></label>'+
   input('share','my sharelink','url','maxlength="1500"')+input('profile','my profile','url','maxlength="1500"')+
   '<p class="hint" role="status">Deze gegevens blijven in deze browser.</p><div class="row"><button type="submit" class="primary">bewaar</button><button type="button" class="button">annuleer</button></div></form>';
  const form=dialog.querySelector('form'),status=dialog.querySelector('[role=status]'),cancel=dialog.querySelector('[type=button]');
@@ -456,8 +470,7 @@ function studioEditProfile(field){
  form.addEventListener('submit',async e=>{
   e.preventDefault();
   const values=new FormData(form),next={avatar:studioReadObject(studioProfileKey).avatar||''};
-  for(const name of ['name','uid','level','mail','share','profile'])next[name]=String(values.get(name)||'').trim();
-  if(next.mail&&!studioMail(next.mail)){status.textContent='Vul een mailadres of een HTTPS-webmail-link in.';return}
+  for(const name of ['name','uid','level','share','profile'])next[name]=String(values.get(name)||'').trim();
   if((next.share&&!studioHttps(next.share))||(next.profile&&!studioHttps(next.profile))){status.textContent='Gebruik een HTTPS-link.';return}
   const submit=form.querySelector('[type=submit]');
   submit.disabled=true;
