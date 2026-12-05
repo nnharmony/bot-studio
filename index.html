@@ -233,6 +233,8 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-shelf h2{margin:0 0 8px;font-size:15px;font-weight:700}
 .studio-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .studio-home-grid button{padding:7px 3px;min-height:38px;font-size:13px;border-radius:10px}
+.studio-home-grid button[data-create]{background:#58405e;border-color:#746078}
+.studio-home-grid button[data-studio-avatar]{background:#66548a;border-color:#7a6a99}
 .studio-home-grid button[aria-pressed=true]{background:var(--soft);border-color:#90769a;color:var(--text)}
 #apphead{display:block}
 .studio-shortcuts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:min(100%,390px);margin-inline:auto}
@@ -360,8 +362,12 @@ const QUICK_PROMPTS = [
  {id:'hidden',name:'Face hidden',selected:['realistic','candid','face hidden','natural daylight','9:16 portrait']}
 ];
 let avatarWorkspace=null, avatarPresets=[], avatarCustomChips=[];
-let studioAvatarMode='regular';
-function studioAvatarId(mode=studioAvatarMode){return mode==='regular'?'__avatar_workspace__':'__avatar_workspace__:'+mode}
+// Public labels can change without renaming or moving the original draft records.
+const studioImageDraftIds=Object.freeze({
+ portrait:'__avatar_workspace__',scene:'__avatar_workspace__:nsfw',casual:'__avatar_workspace__:sfw'
+});
+let studioAvatarMode='portrait';
+function studioAvatarId(mode=studioAvatarMode){return studioImageDraftIds[mode]||studioImageDraftIds.portrait}
 function freshAvatarWorkspace(mode=studioAvatarMode){return {id:studioAvatarId(mode),type:'workspace',name:'',identityId:'',slot:'main',scene:'',extra:'',avoid:'',selected:[],editedPrompt:'',manualPreview:false,createdAt:now(),updatedAt:now()}}
 function avatarIdentity(){return identities.find(x=>x.id===avatarWorkspace?.identityId)||null}
 function avatarBuildPrompt(){if(!avatarWorkspace)return '';const a=avatarWorkspace;
@@ -535,7 +541,7 @@ function renderCatalog(){
  const archive=studioHomeProjects('archive',projects,'');
  root.innerHTML=studioProfileHTML()+
    '<section class="studio-home-shelf"><h2>character creation</h2>'+chips(['Regular','Theme','Multi'],'data-create')+'</section>'+
-   '<section class="studio-home-shelf"><h2>image creation</h2>'+chips(['regular','nsfw','sfw'],'data-studio-avatar')+'</section>'+
+   '<section class="studio-home-shelf"><h2>image creation</h2>'+chips(Object.keys(studioImageDraftIds),'data-studio-avatar')+'</section>'+
    '<section class="studio-home-shelf"><div class="studio-collection-heading"><h2>collection</h2><div class="studio-view-toggle" role="group" aria-label="collection view">'+['list','thumbs'].map(v=>'<button type="button" class="button" data-studio-view="'+v+'" aria-pressed="'+(studioCollectionView===v)+'">'+v+'</button>').join('')+'</div></div><div class="studio-home-grid" role="group" aria-label="collection">'+studioCollectionModes.map(k=>'<button type="button" class="button" data-studio-collection="'+k+'" aria-pressed="'+(studioHomeMode===k)+'">'+k+'</button>').join('')+'</div><input class="studio-home-search" type="search" id="search" placeholder="zoek character…" value="'+esc(search)+'" aria-label="zoek character"><div id="catalogResults"></div>'+
    (archive.length?'<details class="studio-home-archive"><summary>archived · '+archive.length+'</summary>'+studioHomeList(archive,'archive')+'</details>':'')+'</section>';
  updateCatalogList();
@@ -747,7 +753,7 @@ if(d.studioCollection){
  updateCatalogList();return
 }
 if(d.studioDone){try{await studioSaveWork(d.studioDone,null)}catch(_){toast('Update kon niet worden afgevinkt.')}return}
-if(d.studioAvatar&&['regular','nsfw','sfw'].includes(d.studioAvatar)){
+if(d.studioAvatar&&Object.prototype.hasOwnProperty.call(studioImageDraftIds,d.studioAvatar)){
  await flush();studioAvatarMode=d.studioAvatar;
  const records=await all('avatarPrompts');
  avatarWorkspace=records.find(x=>x.id===studioAvatarId())||freshAvatarWorkspace();
