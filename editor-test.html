@@ -211,7 +211,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-writing-dock{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--studio-keyboard, 0px) + 6px + env(safe-area-inset-bottom, 0px));width:min(720px,calc(100% - 20px));padding:5px 8px;background:var(--panel2);border:1px solid #66566d;border-radius:12px;box-shadow:0 5px 18px #0007;}
 .studio-writing-dock[data-search-open]{max-height:var(--studio-dock-limit,55dvh);overflow-y:auto;overscroll-behavior:contain}
 .studio-writing-dock .dock-actions{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
-.studio-writing-dock .dock-actions button{min-height:36px;padding:4px 8px;font-size:12px;flex-shrink:0}
+.studio-writing-dock .dock-actions button{min-height:36px;padding:4px clamp(4px,1.4vw,8px);font-size:12px;flex-shrink:0}
 .studio-writing-dock .dock-field{display:block;color:var(--muted);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;line-height:1.35;padding:0 3px 4px}
 .studio-writing-dock .find-panel{margin:0 0 5px;padding:6px;border-color:var(--line)}
 .studio-writing-dock .find-primary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
@@ -419,9 +419,7 @@ function studioDockFor(el){
  dock.removeAttribute('data-search-open');dock.dataset.target=el.id;
  const title=el.labels?.[0]?.textContent?.trim()||el.getAttribute('aria-label')||(el.dataset.themekey==='text'?'Theme text':el.dataset.relationfield||el.dataset.prop||'Text');
  const t=esc(el.id);
- dock.innerHTML=findPanelHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><button type="button" class="button" data-dockcopy="'+t+'">Copy</button>'+editingTools(el.id)+'</div>';
- const tools=dock.querySelector('.dock-actions');
- tools.insertAdjacentHTML('beforeend','<button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">* *</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“ ”</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button>');
+ dock.innerHTML=findPanelHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><button type="button" class="button find-open" data-findaction="toggle" data-target="'+t+'" aria-label="Find &amp; replace" aria-expanded="false">🔎</button><button type="button" class="button edit-history" data-undo="'+t+'" aria-label="Undo: laatste bewerking in dit veld">&lt;</button><button type="button" class="button edit-history" data-redo="'+t+'" aria-label="Redo: bewerking opnieuw uitvoeren">&gt;</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“”</button><button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">**</button><button type="button" class="button" data-dockcopy="'+t+'">copy</button></div>';
  const state=findStateFor(el),panel=dock.querySelector('.find-panel');
  panel.querySelector('[data-findterm]').value=state.term;
  panel.querySelector('[data-findreplacement]').value=state.replacement;
