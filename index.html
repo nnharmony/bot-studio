@@ -234,6 +234,11 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .studio-home-grid button{padding:7px 3px;min-height:38px;font-size:13px;border-radius:10px}
 .studio-home-grid button[aria-pressed=true]{background:var(--soft);border-color:#90769a;color:var(--text)}
+.studio-collection-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.studio-collection-heading h2{margin:0}
+.studio-view-toggle{display:flex;gap:4px}
+.studio-view-toggle button{padding:4px 8px;min-height:32px;border-radius:8px;font-size:12px}
+.studio-view-toggle button[aria-pressed=true]{background:var(--soft);border-color:#90769a;color:var(--text)}
 .studio-home-search{margin-top:9px}
 .studio-home-list{list-style:none;padding:0;margin:6px 0 0}
 .studio-home-item{border-top:1px solid var(--line);padding:7px 0}
@@ -243,6 +248,17 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-open small{display:block;color:var(--muted);font-size:11px}
 .studio-home-thumb{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:8px;overflow:hidden;background:var(--panel2);color:var(--accent)}
 .studio-home-thumb img{width:100%;height:100%;object-fit:cover}
+.studio-home-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(min-width:570px){.studio-home-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.studio-home-thumbs .studio-home-item{min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:0 0 7px;overflow:hidden}
+.studio-home-thumbs .studio-home-itemline{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:5px}
+.studio-home-thumbs .studio-home-open{display:grid;gap:0;flex:0 0 100%;width:100%;padding:0}
+.studio-home-thumbs .studio-home-thumb{width:100%;height:auto;aspect-ratio:4/5;border-radius:0;font-size:24px}
+.studio-home-thumbs .studio-home-thumb img{display:block;width:100%;height:100%;min-height:0}
+.studio-home-thumbs .studio-home-open>span:last-child{padding:6px 8px 0;min-width:0;overflow-wrap:anywhere}
+.studio-home-thumbs .studio-update-disclosure{min-width:0;margin-inline-start:8px}
+.studio-home-thumbs .studio-update-disclosure[open]{margin-inline:8px;flex-basis:calc(100% - 16px)}
+.studio-home-thumbs .studio-update-form{grid-template-columns:minmax(0,1fr)}
 .studio-update-disclosure>summary{list-style:none;cursor:pointer;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 7px;font-size:11px;white-space:nowrap;text-align:center}
 .studio-update-disclosure>summary::-webkit-details-marker{display:none}
 .studio-home-itemline:has(details[open]){flex-wrap:wrap}
@@ -385,7 +401,9 @@ function watchMore(){if(moreObserver){moreObserver.disconnect();moreObserver=nul
 const studioCollectionModes=['created','idea','update'];
 const studioWorkKinds=['avatar','basic','full'];
 const studioHomeKey='studio-home-selection:v1';
-let studioHomeMode='created';
+const studioViewKey='studio-collection-view:v1';
+let studioHomeMode='created',studioCollectionView='list';
+try{if(localStorage.getItem(studioViewKey)==='thumbs')studioCollectionView='thumbs'}catch(_){}
 try{const v=localStorage.getItem(studioHomeKey);if(studioCollectionModes.includes(v))studioHomeMode=v}catch(_){}
 function studioCreated(p){return ['Created','Fixed'].includes(p.status)}
 function studioWorkLabel(kind){return kind==='avatar'?'image':kind}
@@ -407,7 +425,7 @@ function studioWorkForm(p){
 function studioHomeList(rows,mode){
  const status=mode==='update'?'geen updates op je lijst':mode==='idea'?'geen ideeën of drafts gevonden':mode==='archive'?'geen gearchiveerde characters gevonden':'geen gemaakte characters gevonden';
  if(!rows.length)return '<p class="hint" style="margin:10px 0 0">'+status+'</p>';
- return '<ul class="studio-home-list">'+rows.map(p=>{
+ return '<ul class="studio-home-list'+(mode!=='archive'&&studioCollectionView==='thumbs'?' studio-home-thumbs':'')+'">'+rows.map(p=>{
    const id=esc(p.id), title=p.title||p.name||'Untitled character', src=avatarFor(p), type=String(p.type||'regular').toLowerCase(), k=studioWorkKind(p), canMark=studioCreated(p)||!!k;
    const thumb=src?'<img loading="lazy" decoding="async" alt="" src="'+esc(src)+'">':esc(title.slice(0,1));
    const description=(mode==='update'&&k?'<span class="studio-update-label">'+esc(studioWorkLabel(k))+(p.studioUpdate?.note?' · '+esc(p.studioUpdate.note):'')+'</span>':'');
@@ -432,7 +450,7 @@ function renderCatalog(){
  root.innerHTML='<nav id="studioHomeLinks" class="studio-home-links" aria-label="links" hidden>'+settings+'</nav><h1 class="studio-home-title">creator studio</h1>'+
    '<section class="studio-home-shelf"><h2>character creation</h2>'+chips(['Regular','Theme','Multi'],'data-create')+'</section>'+
    '<section class="studio-home-shelf"><h2>image creation</h2>'+chips(['regular','nsfw','sfw'],'data-studio-avatar')+'</section>'+
-   '<section class="studio-home-shelf"><h2>collection</h2><div class="studio-home-grid" role="group" aria-label="collection">'+studioCollectionModes.map(k=>'<button type="button" class="button" data-studio-collection="'+k+'" aria-pressed="'+(studioHomeMode===k)+'">'+k+'</button>').join('')+'</div><input class="studio-home-search" type="search" id="search" placeholder="zoek character…" value="'+esc(search)+'" aria-label="zoek character"><div id="catalogResults"></div>'+
+   '<section class="studio-home-shelf"><div class="studio-collection-heading"><h2>collection</h2><div class="studio-view-toggle" role="group" aria-label="collection view">'+['list','thumbs'].map(v=>'<button type="button" class="button" data-studio-view="'+v+'" aria-pressed="'+(studioCollectionView===v)+'">'+v+'</button>').join('')+'</div></div><div class="studio-home-grid" role="group" aria-label="collection">'+studioCollectionModes.map(k=>'<button type="button" class="button" data-studio-collection="'+k+'" aria-pressed="'+(studioHomeMode===k)+'">'+k+'</button>').join('')+'</div><input class="studio-home-search" type="search" id="search" placeholder="zoek character…" value="'+esc(search)+'" aria-label="zoek character"><div id="catalogResults"></div>'+
    (archive.length?'<details class="studio-home-archive"><summary>archived · '+archive.length+'</summary>'+studioHomeList(archive,'archive')+'</details>':'')+'</section>';
  updateCatalogList();
 }
@@ -626,6 +644,12 @@ if(d.apAction==='passport'){const id=avatarWorkspace.identityId;if(id)await go('
 }
 if(d.studioHomeback){if(history.length>1)history.back();return}
 if(d.studioLinks){const nav=$('#studioHomeLinks');if(nav){nav.hidden=!nav.hidden;b.setAttribute('aria-expanded',String(!nav.hidden));}return}
+if(d.studioView==='list'||d.studioView==='thumbs'){
+ studioCollectionView=d.studioView;
+ try{localStorage.setItem(studioViewKey,studioCollectionView)}catch(_){}
+ root.querySelectorAll('[data-studio-view]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.studioView===studioCollectionView)));
+ updateCatalogList();return
+}
 if(d.studioCollection){
  studioHomeMode=d.studioCollection;try{localStorage.setItem(studioHomeKey,studioHomeMode)}catch(_){}
  root.querySelectorAll('[data-studio-collection]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.studioCollection===studioHomeMode)));
