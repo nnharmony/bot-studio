@@ -211,15 +211,15 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 <section id="studioGate" class="studio-gate" aria-label="Bot Studio aanmelden">
   <div class="studio-gate-card">
     <p class="studio-gate-title">💟 bot studio 🔒</p>
-    <p class="studio-gate-sub">Gebruik hetzelfde wachtwoord als je Bot Tracker.</p>
-    <form id="studioLoginForm" autocomplete="on">
+    <p class="studio-gate-sub">Gebruik hetzelfde wachtwoord als je Bot Tracker. · test 3</p>
+    <div id="studioLoginForm">
       <label class="fieldlabel" for="studioPassword">password</label>
       <div class="studio-gate-row">
-        <input type="password" id="studioPassword" name="password" autocomplete="current-password" required autofocus>
+        <input type="password" id="studioPassword" autocomplete="current-password">
         <button type="button" id="studioUnlockButton" class="primary">unlock</button>
       </div>
       <p class="studio-gate-status" id="studioGateStatus" role="status" aria-live="polite"></p>
-    </form>
+    </div>
   </div>
 </section>
 <div class="shell" id="studioShell" hidden>
@@ -547,7 +547,7 @@ window.addEventListener('beforeunload',e=>{if(saveTimer){e.preventDefault();e.re
       gate.style.setProperty('display','none','important');
       shell.hidden = false;
       shell.style.removeProperty('display');
-      status.textContent = '';
+      status.textContent = 'Ingelogd';
     } catch (error) {
       forget();
       gate.hidden = false;
@@ -573,6 +573,7 @@ window.addEventListener('beforeunload',e=>{if(saveTimer){e.preventDefault();e.re
       field.focus();
     }
   });
+  status.textContent = 'Inlogmodule gereed · test 3';
   const previous = readSaved();
   if (previous) unlock(previous); else field.focus();
 })();
