@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2c2932">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>creator studio</title>
+<style>
+:root{color-scheme:dark;--bg:#121116;--panel:#1b191f;--panel2:#211e26;--panel3:#29252e;--line:#39313f;--text:#f4f0f5;--muted:#aaa2ae;--accent:#b79fc7;--pink:#d596f7;--soft:rgba(183,159,199,.17);--warning:#ffb36f;--success:#8bdbc0;font:16px system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);min-width:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--pink);outline-offset:2px}a{color:var(--accent)}[hidden]{display:none!important}
+.shell{max-width:740px;margin:auto;padding:0 15px 92px}.appbar{position:sticky;z-index:30;top:0;padding:12px 0;background:rgba(18,17,22,.97);border-bottom:1px solid var(--line);margin-bottom:17px;display:flex;align-items:center;gap:10px}.brand{font-weight:850;letter-spacing:-.04em;font-size:24px;color:var(--pink);flex:1;white-space:nowrap}.brand .heart{letter-spacing:0}.headsub{display:block;font-weight:500;letter-spacing:0;font-size:11px;color:var(--muted)}.iconbtn,.ghost,.button,.primary,.danger{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;min-height:40px;padding:9px 13px}.iconbtn{padding:8px 11px;font-size:19px}.primary{background:var(--soft);color:#f8e5ff;border:1px solid #74617d;font-weight:780}.danger{border-color:#714653;color:#ffc7ce}.ghost{background:transparent}.tiny{min-height:30px;padding:5px 9px;font-size:12px;border-radius:9px}.actions,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.gap16{gap:16px}.muted,.hint{color:var(--muted)}.hint{font-size:12px;line-height:1.5}.mini{font-size:11px}.pill{display:inline-block;border:1px solid var(--line);background:var(--panel3);border-radius:999px;padding:4px 9px;font-size:11px;color:#d8ccdc}.pill.purple{border-color:#6b537b;color:#eed5ff}.pill.warn{color:#ffd0a6;border-color:#93613d}.pill.good{color:#a9ead2;border-color:#386a5d}h1,h2,h3,p{margin-top:0}h1{font-size:23px;line-height:1.15;letter-spacing:-.03em}h2{font-size:18px;margin-bottom:12px;color:#eee3f1}h3{font-size:14px;color:#d5c3df;margin-bottom:8px}.eyebrow{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em;font-weight:800;margin:0 0 7px}.section{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:15px;margin:14px 0}.section.soft{background:var(--panel2)}.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.section-title h2{margin:0}.section-title .hint{margin:0}
+label.fieldlabel{display:block;font-size:12px;font-weight:800;color:#e0d4e5;margin:0 0 6px}.ctrl,textarea,select,input[type="text"],input[type="url"],input[type="number"],input[type="search"]{width:100%;min-width:0;background:#28232d;border:1px solid #4d4354;color:var(--text);border-radius:11px;padding:11px;font-size:16px}textarea{resize:vertical;min-height:120px;line-height:1.5}input::placeholder,textarea::placeholder{color:#807584}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{margin:0 0 14px;min-width:0}.fieldtop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.fieldtop label{margin:0}.count{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);white-space:nowrap}.count.warn{color:var(--warning);font-weight:800}.count.near{color:#ecd296}.textactions{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 0}.textactions button{font-size:12px;min-height:34px;padding:6px 9px}.limitbox{display:flex;align-items:center;gap:6px}.limitbox input{width:72px;padding:4px 6px;min-height:27px;font-size:12px;text-align:right}.field textarea.overfield{border-color:#ba7b53}.section input+small,.section select+small{display:block;margin-top:5px}
+.catalogtools{display:grid;grid-template-columns:minmax(0,1fr) 125px;gap:8px;margin:10px 0}.catalogtools input,.catalogtools select{min-height:44px}.catalogtools .allwide{grid-column:1/-1}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{min-width:0;border:1px solid var(--line);background:var(--panel);padding:0;overflow:hidden;border-radius:15px;text-align:left;color:var(--text)}.card:active{border-color:var(--accent)}.cardimage{aspect-ratio:1.38;background:#292530;display:grid;place-items:center;overflow:hidden;position:relative}.cardimage img{height:100%;width:100%;object-fit:cover}.placeholder{font-size:52px;opacity:.55}.cardbody{padding:10px}.cardtitle{font-weight:800;font-size:14px;line-height:1.2;overflow-wrap:anywhere;margin-bottom:6px}.cardmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:10px;color:var(--muted)}.empty{border:1px dashed #564c5d;border-radius:14px;padding:27px 14px;text-align:center;color:var(--muted);background:var(--panel)}.empty b{color:var(--text)}.showmore{width:100%;margin-top:13px}.modegrid{display:grid;grid-template-columns:1fr;gap:12px}.mode{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);padding:17px;border-radius:14px;color:var(--text);font-size:18px;font-weight:800}.mode span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 9px;margin:10px 0;position:sticky;top:79px;z-index:25;background:var(--bg)}.tabs::-webkit-scrollbar{display:none}.tab{white-space:nowrap;flex:0 0 auto;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:12px;font-weight:700}.tab.active{background:var(--soft);border-color:#7b6486;color:#ffe9ff}.editorheading{display:flex;gap:12px;align-items:center;margin-bottom:9px}.edavatar{border:1px solid var(--line);border-radius:12px;height:80px;width:80px;flex:none;background:#28232d;display:grid;place-items:center;font-size:42px;overflow:hidden}.edavatar img{width:100%;height:100%;object-fit:cover}.edtitle{min-width:0;flex:1}.edtitle h1{margin:0 0 4px;overflow-wrap:anywhere}.edtitle .hint{margin:0}.inline-warning{padding:10px 12px;border-radius:11px;border:1px solid #95633d;background:#433023;color:#ffcfaa;font-size:12px;margin:9px 0}.successbox{padding:10px 12px;border-radius:11px;border:1px solid #507e6a;background:#23382f;color:#aee9cf;font-size:12px;margin:9px 0}.block{padding:12px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;margin:10px 0}.blockhead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:8px}.blockhead b{font-size:12px}.blockhead span{font-size:12px;color:var(--muted)}.blockhead .overline{color:var(--warning)}.block textarea{min-height:145px}.preview-border{margin-top:8px;border:1px dashed #9b684e;border-radius:9px;padding:9px;color:#eee2e9;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto}.over-text{color:var(--warning);background:#513521}.line-note{color:var(--warning);font-size:11px;margin:8px 0 3px}.footerline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}.bar{height:7px;background:#332d38;border-radius:30px;overflow:hidden;flex:1}.bar>div{height:100%;background:var(--accent);border-radius:20px;max-width:100%}.bar>div.over{background:var(--warning)}
+.identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.avatar-upload{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.avatar-upload:first-child{border:0}.avatar-preview{height:83px;width:83px;border-radius:11px;background:var(--panel3);overflow:hidden;display:grid;place-items:center;flex:none;font-size:36px}.avatar-preview img{width:100%;height:100%;object-fit:cover}.avatar-body{min-width:0;flex:1}.filelabel{display:inline-flex;justify-content:center;align-items:center;padding:7px 12px;border-radius:9px;background:var(--panel3);border:1px solid #504457;font-size:12px;min-height:36px;cursor:pointer}.filelabel input{display:none}.promptchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:var(--panel3);border:1px solid var(--line);border-radius:999px;font-size:12px;min-height:34px;padding:6px 10px;color:#d5c7da}.chip.on{background:#4f3b5a;border-color:#aa8ef5;color:white}.saveflag{font-size:11px;color:var(--muted);white-space:nowrap}.saved{color:var(--success)}.warntext{color:var(--warning)}.navrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.selectcheck{width:100%;display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;color:var(--text)}.selectcheck input{width:20px;height:20px;accent-color:#b79fc7}.selectcheck small{color:var(--muted)}.selectcheck b{flex:1}.divider{border:0;border-top:1px solid var(--line);margin:16px 0}.toasty{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);background:#45374d;border:1px solid #796789;color:white;padding:11px 15px;border-radius:12px;z-index:200;box-shadow:0 7px 20px rgba(0,0,0,.4);font-size:13px;text-align:center}.savebar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin:18px 0}.limitinfo{font-size:11px;color:var(--muted);margin:3px 0 9px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.modegrid{grid-template-columns:repeat(3,1fr)}.tabs{top:79px}.shell{padding:0 22px 90px}}@media(max-width:365px){.shell{padding:0 11px 75px}.appbar{gap:6px}.brand{font-size:20px}.cardmeta{font-size:9px}.tab{padding:9px 10px}.section{padding:12px}.count{font-size:11px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Bot Studio login — dezelfde Cloudflare Worker als de Bot Tracker */
+.studio-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 15px;background:#121116}
+.studio-gate-card{width:min(100%,430px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 20px}
+.studio-gate-title{font-weight:850;letter-spacing:-.035em;color:var(--pink);font-size:28px;margin:0 0 8px}
+.studio-gate-sub{font-size:13px;color:var(--muted);margin:0 0 22px}
+.studio-gate-row{display:flex;gap:8px;align-items:center}
+.studio-gate-row input{flex:1;min-width:0;width:auto;font-size:16px;background:#28232d;color:var(--text);border:1px solid #4d4354;border-radius:11px;padding:11px}
+.studio-gate-row button{flex:none;min-height:45px}
+.studio-gate-status{min-height:18px;margin:12px 0 0;font-size:12px;color:var(--warning)}
+.studio-gate-status.ok{color:var(--success)}
+
+/* Bot Studio — layout + visual refinement, round 1 (25 Oct 2026)
+   Reference palette: deep plum, muted mauve fields, dusty-rose accents.
+   Use available system fonts; no external font files or requests. */
+:root{
+  --bg:#2c2932;
+  --panel:#352f3b;
+  --panel2:#4b4353;
+  --panel3:#504657;
+  --line:#73677d;
+  --text:#f3e8f1;
+  --muted:#bdb0c7;
+  --accent:#baa7cd;
+  --pink:#c2749b;
+  --soft:rgba(188,155,202,.19);
+  font-family:"Avenir Next","Avenir","Century Gothic","Calibri","Trebuchet MS",sans-serif;
+  font-weight:400;
+}
+body{background:var(--bg);font-size:14px;font-weight:400;letter-spacing:.01em}
+button,input,textarea,select{font-family:inherit;font-weight:400;letter-spacing:.005em}
+.appbar{background:rgba(44,41,50,.98);border-bottom-color:rgba(180,155,192,.21)}
+.brand{letter-spacing:-.025em;color:var(--pink);font-weight:650}
+.headsub{color:var(--muted)}
+h1,h2,h3{letter-spacing:0;font-weight:650}
+h2{color:#e9d7e6}
+h3,.fieldlabel{color:#e6d3e3}
+.section{background:var(--panel);border-color:rgba(183,160,196,.3);border-radius:16px}
+.section.soft,.block{background:#393240}
+.card{background:var(--panel);border-color:rgba(183,160,196,.3)}
+.cardimage{background:var(--panel2)}
+.iconbtn,.ghost,.button,.primary,.danger,.tab{
+  border-radius:13px;
+  background:#433b4b;
+  border-color:#6e6177;
+  color:var(--text);
+  font-weight:550;
+}
+.primary,.tab.active{background:#57485f;border-color:#a891b6;color:#f5e7f4}
+.primary{font-weight:650}
+.tab{font-size:12px;min-height:42px;padding:9px 13px;letter-spacing:.01em}
+.tab.active{box-shadow:inset 0 -2px 0 rgba(202,147,177,.7)}
+.tabs{background:var(--bg);gap:7px;top:79px;padding:4px 0 9px}
+.pill{background:#504657;border-color:#82748c;color:#ecdaee}
+.ctrl,textarea,select,input[type="text"],input[type="url"],input[type="number"],input[type="search"]{
+  background:#4b4353;
+  border:1.5px solid #9885a5;
+  border-radius:11px;
+  color:#f6eaf3;
+  font-size:16px;
+  font-weight:400;
+}
+input::placeholder,textarea::placeholder{color:#c5b7c9;opacity:.8}
+textarea{line-height:1.55}
+label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
+.fieldtop{margin-bottom:6px}
+.fieldtop .fieldlabel{margin:0}
+.field{margin-bottom:19px}
+/* A single-line title, shorter introduction, and two equally spacious writing areas. */
+.field[data-field="title"] input[data-prop="title"]{height:45px;min-height:45px;padding:9px 12px}
+.field[data-field="introduction"] textarea{height:102px;min-height:102px}
+.field[data-field="greeting"] textarea,
+.field[data-field="background"] textarea{height:350px;min-height:300px}
+.field[data-field="personality"] textarea,
+.field[data-field="appearance"] textarea{height:175px;min-height:130px}
+.field[data-field="story"] textarea{height:230px;min-height:180px}
+.textactions{margin:7px 0 0;gap:7px}
+.textactions button{font-size:12px;min-height:34px;border-radius:10px;padding:6px 10px}
+.count{font-size:12px;font-weight:500;color:#dbcce0}
+.limitbox input{background:#403748;border:1px solid #746780;border-radius:9px;font-size:12px}
+.autosave-help{color:var(--muted);font-size:11px;margin:7px 0 5px}
+.editor-tools{gap:7px}
+.editor-tools .button{border-radius:11px}
+.studio-gate{background:var(--bg)}
+.studio-gate-card{background:var(--panel);border-color:var(--line)}
+.studio-gate-title{color:var(--pink)}
+@media(max-width:480px){
+  .shell{padding-left:13px;padding-right:13px}
+  .section{padding:13px}
+  .field[data-field="greeting"] textarea,
+  .field[data-field="background"] textarea{height:340px;min-height:280px}
+  .tab{font-size:12px;padding:10px 12px}
+  .editor-tools .button{min-height:37px}
+}
+
+
+/* Avatar Hub — quiet journal styling, scoped to the new hub only */
+.ap-page{--ap-mauve:#bba7c1;--ap-surface:#403844;--ap-stroke:#84738a;--ap-rose:#d08ba7;color:#eee7ed;letter-spacing:.005em}
+.ap-intro{padding:15px 3px 21px}
+.ap-kicker,.ap-label{font-size:10px;font-weight:750;letter-spacing:.16em;color:#cbb1d0;margin:0 0 13px}
+.ap-kicker span{padding:0 4px;color:#a889a9}
+.ap-headerline{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.ap-headerline h1{font-size:37px;font-weight:650;letter-spacing:-.045em;line-height:1.08;margin:0 0 8px;color:#f1e9ed}
+.ap-dot{color:var(--ap-rose)}
+.ap-headerline p{margin:0;font-size:13px;color:#bdb0c2;line-height:1.5}
+.ap-symbol{display:grid;place-items:center;font-size:25px;width:45px;height:45px;border:1px solid #655568;border-radius:15px;color:#d8b2c7;flex:none}
+.ap-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #615263;padding-bottom:12px;margin:2px 0 18px}
+.ap-nav-current{font-size:13px;font-weight:750;border-bottom:2px solid #cb97b2;padding:8px 0;color:#f3e8ef}
+.ap-nav button{font-weight:550;font-size:12px}
+.ap-sheet{background:#342e39;border:1px solid #5f5265;border-radius:18px;padding:19px 16px;margin:0 0 17px}
+.ap-sheet .field{margin-bottom:14px}
+.ap-page input,.ap-page textarea,.ap-page select{background:#514656;border:1px solid #927d98;border-radius:12px;color:#fcecf6;padding:12px 13px;min-height:46px;font-size:16px;font-weight:400;letter-spacing:0}
+.ap-page textarea{min-height:94px}
+.ap-page textarea.ap-mini-area{min-height:83px;resize:vertical}
+.ap-page label.fieldlabel{font-size:12px;font-weight:650;margin-bottom:7px;color:#e3d1e3}
+.ap-page input::placeholder,.ap-page textarea::placeholder{color:#c2adbf;opacity:.82}
+.ap-page .field:focus-within .fieldlabel{color:#e0a5c1}
+.ap-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.58fr);gap:11px}
+.ap-identity-row{display:flex;gap:11px;align-items:center;min-width:0;padding:12px;background:#29252f;border:1px solid #5c5262;border-radius:13px;margin-top:3px}
+.ap-id-photo{width:48px;height:48px;border:1px solid #8c778c;background:#504454;border-radius:12px;display:grid;place-items:center;overflow:hidden;flex:none}
+.ap-id-photo img{width:100%;height:100%;object-fit:cover}
+.ap-id-photo span{font-size:24px;color:#b5a1b9}
+.ap-id-text{min-width:0;flex:1}
+.ap-id-text b{display:block;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.ap-id-text small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#c0afc5;font-size:11px;line-height:1.35;margin-top:4px}
+.ap-id-empty{display:flex;gap:12px;align-items:center;width:100%;min-width:0}
+.ap-id-empty>span{width:40px;height:40px;border:1px dashed #a38ba6;border-radius:12px;display:grid;place-items:center;color:#c6b5c7;flex:none;font-size:19px}
+.ap-id-empty b,.ap-id-empty small{display:block}
+.ap-id-empty b{font-size:12px;font-weight:700;color:#f3e7ee}
+.ap-id-empty small{font-size:11px;color:#b9abbc;margin-top:3px;line-height:1.4}
+.ap-presets-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:19px 0 9px}
+.ap-link{border:0;background:transparent;color:#e4adc3;font-size:12px;min-height:38px;padding:5px 0}
+.ap-quick{display:flex;flex-wrap:wrap;gap:8px}
+.ap-short{background:#4c4051;border:1px solid #73627a;color:#efe5ee;font-size:12px;border-radius:12px;min-height:39px;padding:8px 12px}
+.ap-short:active{background:#6d4f67}
+.ap-sections-top,.ap-section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:13px}
+.ap-sections-top{margin-top:27px;padding:0 2px}
+.ap-sections-top h2,.ap-section-title h2{font-size:20px;letter-spacing:-.02em;font-weight:620;margin:0;color:#f2eaf0}
+.ap-picked{white-space:nowrap;color:#d8bfd9;border-radius:999px;background:#483b4d;border:1px solid #6c5b72;font-size:11px;padding:5px 9px}
+.ap-chip-section{padding:15px 14px 16px;border:1px solid #5d4f62;border-radius:15px;background:#322d38;margin-bottom:11px}
+.ap-chip-header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ap-chip-header h3{margin:0;color:#dcb7ca;font-size:12px;font-weight:750;letter-spacing:.015em}
+.ap-chip-header span{color:#a89caa;font-size:11px;white-space:nowrap}
+.ap-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ap-chip{min-height:40px;border-radius:999px;background:#4c4351;border:1px solid #74677b;color:#eadce8;padding:8px 13px;font-size:12px;line-height:1.35;text-align:center;font-weight:520;transition:background .1s,border-color .1s}
+.ap-chip.chosen{color:#fff3f7;background:#845771;border-color:#d9a2c0;box-shadow:inset 0 0 0 1px #aa7794}
+.ap-chip:focus-visible,.ap-short:focus-visible{outline:2px solid #f0bace;outline-offset:2px}
+.ap-custom-wrap{display:inline-flex;align-items:center;border-radius:999px;background:#4c4351;padding-right:2px}
+.ap-custom-wrap .ap-chip{border-top-right-radius:6px;border-bottom-right-radius:6px}
+.ap-custom-remove{border:0;background:transparent;color:#e6d3e3;font-size:18px;min-width:31px;min-height:40px}
+.ap-custom-add{display:flex;gap:9px;margin-top:13px;align-items:center}
+.ap-custom-add input{flex:1;min-width:0}
+.ap-custom-add button{flex:none;font-size:12px;min-height:45px}
+.ap-output-section{background:#443945;border:1.5px solid #a285a7;border-radius:18px;padding:18px 16px;margin:22px 0 17px}
+.ap-output-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ap-output-head .ap-label{margin:0 0 5px}
+.ap-output-head h2{margin:0;font-size:20px;font-weight:650;color:#f7e9ee}
+.ap-helper{color:#d3bbd0;font-size:11px;line-height:1.5;margin:0 0 10px}
+.ap-page textarea.ap-output-text{min-height:190px;background:#302a35;border:1px solid #927f98;line-height:1.55;resize:vertical}
+.ap-output-actions{display:grid;grid-template-columns:1.15fr .75fr 1fr;gap:8px;margin-top:12px}
+.ap-output-actions button{min-height:44px;padding:8px 9px;border-radius:11px;font-size:12px}
+.ap-output-actions .primary{background:#8d617b;border:1px solid #d8a6c1;color:#fff4fa;font-weight:720}
+.ap-preset-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #5b5060}
+.ap-preset-item:first-child{border-top:0}
+.ap-preset-title{flex:1;min-width:0}
+.ap-preset-title b{display:block;font-size:13px;overflow-wrap:anywhere}
+.ap-preset-title small{color:#bcaebd;font-size:11px}
+.ap-preset-buttons{display:flex;gap:5px;flex:none}
+.ap-preset-buttons button{font-size:11px;padding:6px 8px;min-height:36px}
+.ap-tools{display:flex;flex-wrap:wrap;gap:9px}
+.ap-tools a{font-size:12px;display:inline-flex;align-items:center;text-decoration:none;min-height:40px}
+@media(max-width:420px){.ap-sheet{padding:16px 13px}.ap-chip-section{padding:14px 12px}.ap-chip{font-size:12px;padding:8px 11px}.ap-grid{grid-template-columns:1fr 1fr}.ap-output-actions{grid-template-columns:1fr 1fr}.ap-output-actions button:first-child{grid-column:1/-1}.ap-headerline h1{font-size:34px}.ap-custom-add button{padding:7px 9px}}
+
+
+/* V1.4 — discreet undo/redo and field-scoped Find & Replace */
+.textactions .edit-history{min-width:37px;padding:6px 9px;font-size:18px;line-height:1;font-family:inherit}
+.textactions .find-open{font-size:12px}
+.find-panel{background:#332c39;border:1px solid #82738a;border-radius:12px;padding:11px;margin-top:10px}
+.find-panel[hidden]{display:none!important}
+.find-panel .find-label{display:block;color:#ddcddd;font-size:12px;font-weight:650;margin-bottom:6px}
+.find-panel input[type="search"],.find-panel input[type="text"]{min-height:40px;padding:8px 10px;font-size:16px;border-radius:9px}
+.find-panel .find-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.find-panel .find-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.find-panel .find-buttons button{font-size:12px;min-height:38px;padding:7px 10px}
+.find-panel .find-status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:#d0bed4}
+.find-panel .find-status span{overflow-wrap:anywhere}
+@media(max-width:420px){.find-panel{padding:9px}.find-panel .find-buttons button{padding:6px 9px}}
+ 
+/* isolated editor test */
+.editorheading{margin:4px 0!important;gap:8px!important}.edavatar{width:42px!important;height:42px!important;flex:none!important}.edtitle{min-width:0}.edtitle h1{font-size:17px!important;overflow-wrap:anywhere}.editor-tools{flex-wrap:wrap;gap:4px!important}.autosave-help{display:none}.tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;overflow:visible!important;position:static!important}.tabs .tab{min-width:0!important;padding:8px 2px!important;font-size:12px!important;white-space:normal!important}.field{min-width:0}.field textarea{font-style:normal!important;max-height:none!important;resize:vertical;field-sizing:content}.field[data-field="greeting"] textarea{min-height:55dvh!important}.field[data-field="background"] textarea{min-height:78dvh!important}.field[data-field="introduction"] textarea{min-height:80px!important}.textactions{display:flex!important;flex-wrap:wrap!important;gap:3px!important}.textactions .button,.textactions .danger{min-width:0!important;padding:5px 7px!important;font-size:12px!important;min-height:32px!important}.taggrid{display:flex;flex-wrap:wrap;gap:5px}.taggrid .button{padding:7px 10px!important;font-size:12px!important}.selectedtag{background:#79566f!important;color:white!important}.fieldtop{flex-wrap:wrap}.limitbox input{max-width:65px}.brand{min-width:0;overflow:hidden;text-overflow:ellipsis}.saveflag{font-size:10px!important}.iconbtn{flex-shrink:0}.field textarea{overflow-wrap:anywhere}body{overflow-x:hidden}
+</style>
+</head>
+<body>
+<section id="studioGate" class="studio-gate" aria-label="Bot Studio aanmelden">
+  <div class="studio-gate-card">
+    <p class="studio-gate-title">💟 bot studio 🔒</p>
+    <p class="studio-gate-sub">Gebruik hetzelfde wachtwoord als je Bot Tracker.</p>
+    <form id="studioLoginForm" autocomplete="on">
+      <label class="fieldlabel" for="studioPassword">password</label>
+      <div class="studio-gate-row">
+        <input type="password" id="studioPassword" name="password" autocomplete="current-password" required autofocus>
+        <button type="submit" id="studioUnlockButton" class="primary">unlock</button>
+      </div>
+      <p class="studio-gate-status" id="studioGateStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+<div class="shell" id="studioShell" hidden>
+<header class="appbar" id="apphead"><div class="brand"><span class="heart">💟</span> bot studio<span class="headsub">creator & archive</span></div><span class="saveflag" id="saveflag"></span><button class="iconbtn" id="studioLockButton" type="button" title="Studio vergrendelen" aria-label="Studio vergrendelen">🔒</button><button class="iconbtn" type="button" data-nav="data" aria-label="Back-up en instellingen">⚙</button></header>
+<main id="view"><div class="empty">Studio openen…</div></main>
+</div>
+<div id="toast" class="toasty" role="status" aria-live="polite" hidden></div>
+<script>
+(()=>{'use strict';
+const DB_NAME='poly-bot-studio-editor-test-v1', DB_VERSION=2;
+const statuses=['Idea','Draft','Rewrite','Created','Fixed','Archived'];
+const kinds=['Regular','Theme','Multi'];
+const fieldSpecs=[
+  ['title','Bot title',36,'Titel voor PolyBuzz'],
+  ['introduction','Introduction',200,'Korte introductie / hook'],
+  ['greeting','Greeting',3000,'Je openingsscène en eerste dialoog'],
+  ['background','Background',10000,'De hoofdachtergrond van je character'],
+  ['personality','Personality',0,'Eigen werkveld — bewaar karaktertrekken'],
+  ['appearance','Appearance',0,'Eigen werkveld — uiterlijk voor de bot'],
+  ['story','Story / creator notes',0,'Vrij veld voor plot, losse ideeën en notities']
+];
+const promptChips=['realistic','high resolution','spicy','casual','iPhone snapshot','bad quality','3/4 angle','low POV','high POV','looking at camera','face hidden','candid','natural skin','flash photography','cinematic','close-up','full body','dark mood','mirror selfie','natural light'];
+const $=s=>document.querySelector(s), root=$('#view'), head=$('#apphead');
+const uid=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>Number(v||0).toLocaleString('nl-NL');
+const now=()=>new Date().toISOString();
+const date=v=>v?new Date(v).toLocaleDateString('nl-NL',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const safeUrl=v=>/^https?:\/\//i.test(String(v||''))?String(v):'';
+const stamp=p=>p.updatedAt?p.updatedAt:p.createdAt;
+const clone=v=>JSON.parse(JSON.stringify(v));
+let db=null, projects=[], identities=[], cur=null, currentKind='', activeTab='write', viewName='catalog', sort='recent', filter='All', search='', visibleCount=48, saveTimer=0, writing=Promise.resolve(), toastTimer=0, moreObserver=null;
+// Avatar Hub V1.2 — standalone prompt workspace. Does not modify project / identity records.
+const AVATAR_SECTIONS = [
+ {key:'style',label:'01  ·  Style & mood',multiple:true,options:['realistic','photorealistic','candid','casual','spicy','cinematic','editorial','documentary','unposed','natural appearance','raw']},
+ {key:'camera',label:'02  ·  Camera & framing',multiple:true,options:['iPhone snapshot','3/4 angle','close-up','medium distance','full body','waist up','imperfect framing','mirror selfie','handheld photo','wide shot']},
+ {key:'pov',label:'03  ·  Point of view',multiple:false,options:['low POV','eye-level POV','high POV','over-the-shoulder POV']},
+ {key:'facing',label:'04  ·  Facing',multiple:false,options:['looking at camera','turned away from camera','side profile','looking down','looking to the side']},
+ {key:'visibility',label:'05  ·  Face visibility',multiple:false,options:['clear face','obscured face','partially obscured face','face hidden','back of head visible']},
+ {key:'quality',label:'06  ·  Photo quality',multiple:true,options:['high resolution','bad quality','grainy','slightly blurry','natural skin texture','no retouching','camera flash','film grain']},
+ {key:'lighting',label:'07  ·  Lighting',multiple:true,options:['natural daylight','soft daylight','overcast light','golden hour','night lighting','window light','low light']},
+ {key:'scene',label:'08  ·  Setting & clothing',multiple:true,options:['city street','walking away','indoors','outdoors','military clothing','casual streetwear','fitted white shirt','in a car','crowded background']},
+ {key:'ratio',label:'09  ·  Aspect ratio',multiple:false,options:['9:16 portrait','4:5 portrait','1:1 square','16:9 landscape']}
+];
+const QUICK_PROMPTS = [
+ {id:'street',name:'Casual street',selected:['realistic','candid','iPhone snapshot','imperfect framing','casual streetwear','city street','9:16 portrait']},
+ {id:'walking',name:'Walking away',selected:['realistic','candid','turned away from camera','walking away','outdoors','medium distance','9:16 portrait']},
+ {id:'snapshot',name:'Low POV snapshot',selected:['realistic','iPhone snapshot','low POV','3/4 angle','natural skin texture','9:16 portrait']},
+ {id:'hidden',name:'Face hidden',selected:['realistic','candid','face hidden','natural daylight','9:16 portrait']}
+];
+let avatarWorkspace=null, avatarPresets=[], avatarCustomChips=[];
+function freshAvatarWorkspace(){return {id:'__avatar_workspace__',type:'workspace',name:'',identityId:'',slot:'main',scene:'',extra:'',avoid:'',selected:[],editedPrompt:'',manualPreview:false,createdAt:now(),updatedAt:now()}}
+function avatarIdentity(){return identities.find(x=>x.id===avatarWorkspace?.identityId)||null}
+function avatarBuildPrompt(){if(!avatarWorkspace)return '';const a=avatarWorkspace;
+ const i=avatarIdentity(),segments=[];
+ if(i){if(i.name?.trim())segments.push(i.name.trim());if(i.appearance?.trim())segments.push(i.appearance.trim());if(i.promptBase?.trim())segments.push(i.promptBase.trim())}
+ if(a.scene?.trim())segments.push(a.scene.trim());
+ for(const group of AVATAR_SECTIONS){for(const option of group.options){if(a.selected.includes(option))segments.push(option)}}
+ for(const c of avatarCustomChips){if(a.selected.includes(c))segments.push(c)}
+ if(a.extra?.trim())segments.push(a.extra.trim());
+ let result=segments.join(', '); if(result && !/[.!?]$/.test(result)) result+='.';
+ if(a.avoid?.trim())result+=(result?'\n':'')+'Avoid: '+a.avoid.trim();
+ return result;
+}
+function avatarOutput(){return avatarWorkspace?.manualPreview?avatarWorkspace.editedPrompt:avatarBuildPrompt()}
+function avatarChipGroup(opt){return AVATAR_SECTIONS.find(group=>group.options.includes(opt))}
+function avatarChipHtml(s){let active=avatarWorkspace.selected.includes(s);return `<button type="button" class="ap-chip ${active?'chosen':''}" data-ap-chip="${esc(s)}" aria-pressed="${active}">${esc(s)}</button>`}
+function avatarPresetCard(p){return `<div class="ap-preset-item"><div class="ap-preset-title"><b>${esc(p.name||'Naamloze preset')}</b><small>${date(p.createdAt)}</small></div><div class="ap-preset-buttons"><button class="button tiny" data-ap-load="${esc(p.id)}">Use preset</button><button class="ghost tiny" data-ap-delete="${esc(p.id)}" aria-label="Verwijder preset ${esc(p.name)}">Delete</button></div></div>`}
+function renderAvatarHub(){viewName='avatarhub';bindHeaderBack('avatar hub','catalog');if(!avatarWorkspace)avatarWorkspace=freshAvatarWorkspace();let a=avatarWorkspace, linked=avatarIdentity();
+ root.innerHTML=`<div class="ap-page"><div class="ap-intro"><p class="ap-kicker">BOT STUDIO <span>·</span> AVATAR LAB</p><div class="ap-headerline"><div><h1>Avatar Hub<span class="ap-dot">.</span></h1><p>Jouw ideeën. Jouw gezichten. Jouw prompts.</p></div><span class="ap-symbol" aria-hidden="true">✳</span></div></div>
+ <div class="ap-nav"><span class="ap-nav-current">Prompt studio</span><button class="ghost tiny" data-nav="identities">Character passports ↗</button></div>
+ <section class="ap-sheet" aria-label="Avatar prompt samenstellen">
+  <p class="ap-label">YOUR PROMPT</p><div class="field"><label class="fieldlabel" for="apName">Prompt name</label><input id="apName" data-ap-prop="name" type="text" value="${esc(a.name)}" placeholder="e.g. Kade · walking away"></div>
+  <div class="ap-grid"><div class="field"><label class="fieldlabel" for="apIdentity">Character identity</label><select id="apIdentity" data-ap-prop="identityId"><option value="">No identity · open</option>${identities.slice().sort((x,y)=>(x.name||'').localeCompare(y.name||'')).map(i=>`<option value="${esc(i.id)}" ${a.identityId===i.id?'selected':''}>${esc(i.name||'Unnamed passport')}</option>`).join('')}</select></div><div class="field"><label class="fieldlabel" for="apSlot">Avatar type</label><select id="apSlot" data-ap-prop="slot"><option value="main" ${a.slot==='main'?'selected':''}>Main</option><option value="spicy" ${a.slot==='spicy'?'selected':''}>Spicy</option><option value="reserve" ${a.slot==='reserve'?'selected':''}>Reserve</option><option value="alt" ${a.slot==='alt'?'selected':''}>Alternate</option></select></div></div>
+  <div id="apIdentityPreview" class="ap-identity-row">${avatarIdentityHtml()}</div>
+  <div class="ap-presets-head"><span class="ap-label" style="margin:0">QUICK STARTS</span><button class="ap-link" data-ap-action="clear">Clear selections</button></div>
+  <div class="ap-quick">${QUICK_PROMPTS.map(q=>`<button class="ap-short" data-ap-quick="${esc(q.id)}">${esc(q.name)}</button>`).join('')}</div>
+ </section>
+ <div class="ap-sections-top"><h2>Build your prompt</h2><span class="ap-picked" id="apPicked">${a.selected.length} selected</span></div>
+ ${AVATAR_SECTIONS.map(g=>`<section class="ap-chip-section"><div class="ap-chip-header"><h3>${esc(g.label)}</h3><span>${g.multiple?'Multi-select':'Choose one'}</span></div><div class="ap-chips">${g.options.map(avatarChipHtml).join('')}</div></section>`).join('')}
+ <section class="ap-chip-section"><div class="ap-chip-header"><h3>10  ·  My own tags</h3><span>Add anything</span></div><div class="ap-chips" id="apCustomChips">${avatarCustomChips.map(c=>`<span class="ap-custom-wrap">${avatarChipHtml(c)}<button class="ap-custom-remove" data-ap-removechip="${esc(c)}" aria-label="Verwijder custom tag ${esc(c)}">×</button></span>`).join('')||'<span class="hint">Nog geen eigen tags.</span>'}</div><div class="ap-custom-add"><input type="text" id="apCustomNew" maxlength="80" placeholder="e.g. slightly tilted horizon" aria-label="Nieuwe eigen prompt tag"><button class="button" data-ap-action="addchip">+ Add tag</button></div></section>
+ <section class="ap-sheet"><p class="ap-label">FINISHING DETAILS</p><div class="field"><label class="fieldlabel" for="apScene">Scene / action</label><textarea id="apScene" class="ap-mini-area" data-ap-prop="scene" placeholder="What is he doing? Where is he?">${esc(a.scene)}</textarea></div><div class="field"><label class="fieldlabel" for="apExtra">Extra details</label><textarea id="apExtra" class="ap-mini-area" data-ap-prop="extra" placeholder="Your own additions…">${esc(a.extra)}</textarea></div><div class="field" style="margin-bottom:0"><label class="fieldlabel" for="apAvoid">Avoid / negative notes</label><textarea id="apAvoid" class="ap-mini-area" data-ap-prop="avoid" placeholder="e.g. no plastic skin, no exaggerated jawline">${esc(a.avoid)}</textarea></div></section>
+ <section class="ap-output-section"><div class="ap-output-head"><div><p class="ap-label">YOUR RESULT</p><h2>Generated prompt</h2></div><span class="ap-picked" id="apCharCount">${n(avatarOutput().length)} chars</span></div><p class="ap-helper" id="apManualNote">${a.manualPreview?'Handmatig bewerkt. Chipwijzigingen worden pas toegepast na Rebuild.':'Je kunt deze prompt ook direct aanpassen.'}</p><textarea id="apOutput" class="ap-output-text" data-ap-output="1" spellcheck="false" placeholder="Selecteer een paar tags hierboven om je prompt te bouwen…">${esc(avatarOutput())}</textarea><div class="ap-output-actions"><button class="primary" data-ap-action="copy">Copy prompt</button><button class="button" data-ap-action="rebuild">Rebuild</button><button class="button" data-ap-action="savepreset">Save as preset</button></div><p class="hint" style="margin:11px 0 0">Auto-save bewaart jouw huidige prompt op dit apparaat. Een preset is een extra, benoemde kopie.</p></section>
+ <section class="ap-sheet"><div class="ap-section-title"><div><p class="ap-label">MY COLLECTION</p><h2>Saved presets</h2></div><span class="ap-picked">${avatarPresets.length}</span></div><div id="apPresetList">${avatarPresets.length?avatarPresets.slice().sort((a,b)=>stamp(b).localeCompare(stamp(a))).map(avatarPresetCard).join(''):'<p class="hint" style="margin-bottom:0">Nog geen presets. Maak je eerste combinatie en tik op Save as preset.</p>'}</div></section>
+ <section class="ap-sheet"><div class="ap-section-title"><div><p class="ap-label">YOUR WORKFLOW</p><h2>Quick tools</h2></div></div><div class="ap-tools" id="apTools">${avatarToolsHtml()}</div><p class="hint" style="margin:10px 0 0">Je kunt de twee tools per character instellen in zijn Character Passport. Een algemene tool-bibliotheek volgt later.</p></section>
+ </div>`;setFlag('✓ opgeslagen',true)
+}
+function avatarIdentityHtml(){const i=avatarIdentity();return i?`<div class="ap-id-photo">${i.avatars?.main?`<img src="${i.avatars.main}" alt="Face reference voor ${esc(i.name||'identity')}">`:'<span aria-hidden="true">◯</span>'}</div><div class="ap-id-text"><b>${esc(i.name||'Unnamed identity')}</b><small>${esc(i.appearance?.trim()||'No fixed face description yet')}</small></div><button class="ghost tiny" data-ap-action="passport">Open ↗</button>`:`<div class="ap-id-empty"><span>◯</span><div><b>No face reference selected</b><small>Gebruik een bestaand paspoort, of ontwerp een losse avatar.</small></div></div>`}
+function avatarToolsHtml(){let i=avatarIdentity();if(!i)return '<p class="hint" style="margin:0">Selecteer een identity om bijbehorende tools te openen.</p>';const ar=[['Generator',i.generatorUrl],['Editor',i.editorUrl]].filter(([_,url])=>safeUrl(url));return ar.length?ar.map(([label,url])=>`<a class="button" href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join(''):'<p class="hint" style="margin:0">Nog geen tools opgeslagen bij dit paspoort.</p>'}
+function avatarUpdateDisplay(){const val=avatarOutput(),output=$('#apOutput');if(output && document.activeElement!==output)output.value=val;const cnt=$('#apCharCount');if(cnt)cnt.textContent=n(val.length)+' chars';const tagCount=$('#apPicked');if(tagCount)tagCount.textContent=n(avatarWorkspace.selected.length)+' selected';const note=$('#apManualNote');if(note)note.textContent=avatarWorkspace.manualPreview?'Handmatig bewerkt. Selecties toepassen? Tik op Rebuild (dat vervangt je eigen bewerking).':'Je kunt deze prompt ook direct aanpassen.'}
+async function saveAvatarCustomChips(){writing=writing.catch(()=>{}).then(()=>txRun('avatarPrompts','put',{id:'__avatar_chips__',type:'chips',values:avatarCustomChips.slice(),updatedAt:now()}));await writing;}
+function avatarChanged(){deferSave();avatarUpdateDisplay()}
+function avatarUseSelectedPreset(data){avatarWorkspace={...freshAvatarWorkspace(),...clone(data),id:'__avatar_workspace__',type:'workspace',updatedAt:now()};avatarWorkspace.selected=Array.isArray(avatarWorkspace.selected)?avatarWorkspace.selected:[];avatarChanged();renderAvatarHub()}
+
+function projectNew(type){let t=now(),limits={};fieldSpecs.forEach(([id,,limit])=>limits[id]=limit);return {id:uid(),name:'',type,status:'Idea',createdAt:t,updatedAt:t,cid:'',trackerUrl:'',theme:'',categories:'',tags:'',pov:'you',narrator:'user',userRole:'',userDynamics:'',userFreedom:'',ageOverride:'',title:'',introduction:'',greeting:'',background:'',personality:'',appearance:'',story:'',limits,dialogueLimit:10000,dialogue:[{id:uid(),label:'',text:''}],identityIds:[],relations:{},avatars:{main:null,spicy:null,reserve:null},revisions:[]}}
+function identityNew(){let t=now();return {id:uid(),name:'',createdAt:t,updatedAt:t,aliases:'',age:'',appearance:'',voiceName:'',voiceNotes:'',voiceId:'',generatorUrl:'',editorUrl:'',promptBase:'',selectedChips:[],avatars:{main:null,spicy:null,reserve:null}}}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;for(const name of ['projects','identities','avatarPrompts'])if(!d.objectStoreNames.contains(name))d.createObjectStore(name,{keyPath:'id'})};req.onerror=()=>reject(req.error);req.onsuccess=()=>resolve(req.result)} )}
+function txRun(store,method,value){return new Promise((resolve,reject)=>{const t=db.transaction(store,method==='getAll'?'readonly':'readwrite'),r=t.objectStore(store)[method](value);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function all(store){return new Promise((resolve,reject)=>{const r=db.transaction(store,'readonly').objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function setFlag(s,ok=false){const el=$('#saveflag');el.textContent=s;el.classList.toggle('saved',ok)}
+function toast(s){const box=$('#toast');box.textContent=s;box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,3200)}
+function deferSave(){setFlag('● bezig…');clearTimeout(saveTimer);saveTimer=setTimeout(saveCurrent,570)}
+function saveCurrent(){clearTimeout(saveTimer);if(viewName==='avatarhub'&&avatarWorkspace){avatarWorkspace.updatedAt=now();const snapshot=clone(avatarWorkspace);writing=writing.catch(()=>{}).then(()=>txRun('avatarPrompts','put',snapshot));return writing.then(()=>setFlag('✓ opgeslagen',true)).catch(e=>{setFlag('⚠ opslagfout');toast('Prompt kon niet worden opgeslagen: '+e.message)})}if(!cur)return Promise.resolve();cur.updatedAt=now();const snapshot=clone(cur),store=currentKind==='project'?'projects':'identities';writing=writing.catch(()=>{}).then(()=>txRun(store,'put',snapshot));return writing.then(()=>{setFlag('✓ opgeslagen',true);if(store==='projects'){let ix=projects.findIndex(x=>x.id===snapshot.id);if(ix>=0)projects[ix]=snapshot;else projects.push(snapshot)}else{let ix=identities.findIndex(x=>x.id===snapshot.id);if(ix>=0)identities[ix]=snapshot;else identities.push(snapshot)}}).catch(e=>{setFlag('⚠ opslagfout');toast('Opslaan mislukt: '+e.message)})}
+async function flush(){if(saveTimer){clearTimeout(saveTimer);await saveCurrent()}else await writing.catch(()=>{})}
+function navHeader(){head.innerHTML=`<div class="brand"><span class="heart">💟</span> bot studio<span class="headsub">creator & archive</span></div><span class="saveflag" id="saveflag"></span><button class="iconbtn" id="studioLockButton" type="button" title="Studio vergrendelen" aria-label="Studio vergrendelen">🔒</button><button class="iconbtn" data-nav="data" aria-label="Back-up en instellingen">⚙</button>`}
+async function go(v,id,tab){await flush();cur=null;currentKind='';activeTab=tab||'write';viewName=v;navHeader();if(v==='catalog')renderCatalog();if(v==='choose')renderChoose();if(v==='identities')renderVault();if(v==='editor'){cur=projects.find(p=>p.id===id)||null;currentKind='project';if(cur)renderEditor();else renderCatalog()}if(v==='identity'){cur=identities.find(p=>p.id===id)||null;currentKind='identity';if(cur)renderIdentity();else renderVault()}if(v==='data')renderData();if(v==='avatarhub')renderAvatarHub();scrollTo({top:0,behavior:'instant'})}
+function bindHeaderBack(label, cbData){head.innerHTML=`<button class="iconbtn" data-nav="${cbData}" aria-label="Terug">←</button><div class="brand" style="font-size:19px">${esc(label)}<span class="headsub">bot studio 💟</span></div><span class="saveflag" id="saveflag">✓ opgeslagen</span><button class="iconbtn" id="studioLockButton" type="button" title="Studio vergrendelen" aria-label="Studio vergrendelen">🔒</button><button class="iconbtn" data-nav="data" aria-label="Back-up">⚙</button>`}
+function avatarFor(p){return p.avatars?.main||p.identityIds?.map(id=>identities.find(x=>x.id===id)?.avatars?.main).find(Boolean)||null}
+function imageBox(src,icon='👤'){return src?`<img src="${src}" alt="Character avatar" loading="lazy">`:`<span class="placeholder" aria-hidden="true">${icon}</span>`}
+function card(p,type){const src=type==='project'?avatarFor(p):p.avatars?.main;const name=type==='project'?(p.name||p.title||'Untitled character'):(p.name||'Unnamed identity');const summary=type==='project'?`${esc(p.type)} · ${date(stamp(p))}`:`Passport · ${date(stamp(p))}`;return `<button class="card" data-open-${type}="${esc(p.id)}"><div class="cardimage">${imageBox(src)}<span class="pill" style="position:absolute;top:8px;left:8px;background:#211e26d9">${type==='project'?esc(p.status):'🪪 Identity'}</span></div><div class="cardbody"><div class="cardtitle">${esc(name)}</div><div class="cardmeta"><span>${summary}</span><span>↗</span></div></div></button>`}
+function watchMore(){if(moreObserver){moreObserver.disconnect();moreObserver=null}const button=$('#moreCards');if(!button||!('IntersectionObserver' in window))return;moreObserver=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){moreObserver.disconnect();button.click()}},{rootMargin:'300px 0px'});moreObserver.observe(button)}
+function updateCatalogList(){const el=$('#catalogResults');if(el)el.innerHTML=catalogItems(filteredProjects());watchMore()}
+function renderCatalog(){viewName='catalog';currentKind='';navHeader();const list=filteredProjects();root.innerHTML=`<div class="row spread"><div><p class="eyebrow">Your creative archive</p><h1 style="margin-bottom:3px">Character catalog</h1><p class="hint">${n(projects.length)} creaties · alles op één plek</p></div><button class="primary" data-nav="choose">＋ Create</button></div><div class="catalogtools"><input type="search" id="search" placeholder="Zoek naam, ideeën, categorieën…" value="${esc(search)}" aria-label="Zoek bots"><select id="statusFilter" aria-label="Filter status"><option>All</option>${statuses.map(x=>`<option ${filter===x?'selected':''}>${x}</option>`).join('')}</select><select class="allwide" id="sortSelect" aria-label="Sorteer"><option value="recent" ${sort==='recent'?'selected':''}>Last edited</option><option value="new" ${sort==='new'?'selected':''}>Newest created</option><option value="old" ${sort==='old'?'selected':''}>Oldest created</option><option value="name" ${sort==='name'?'selected':''}>Alphabetical</option></select></div><div class="navrow" style="margin-bottom:14px"><button class="primary tiny" data-nav="avatarhub">✳ Avatar Hub</button><button class="ghost tiny" data-nav="identities">🪪 Identity Vault (${identities.length})</button><button class="ghost tiny" data-nav="data">💾 Back-ups</button></div><div id="catalogResults">${catalogItems(list)}</div>`;if(search)$('#search')?.focus({preventScroll:true});watchMore();setFlag('')}
+function filteredProjects(){let arr=projects.filter(p=>(filter==='All'||p.status===filter)&&(!search||[p.name,p.title,p.type,p.status,p.categories,p.tags,p.theme].some(x=>String(x||'').toLowerCase().includes(search.toLowerCase()))));arr.sort((a,b)=>sort==='name'?(a.name||a.title||'').localeCompare(b.name||b.title||''):sort==='new'?b.createdAt.localeCompare(a.createdAt):sort==='old'?a.createdAt.localeCompare(b.createdAt):stamp(b).localeCompare(stamp(a)));return arr}
+function catalogItems(arr){return arr.length?`<div class="cards" id="catalogCards">${arr.slice(0,visibleCount).map(p=>card(p,'project')).join('')}</div>${arr.length>visibleCount?`<button class="button showmore" id="moreCards">Meer laden (${n(arr.length-visibleCount)} over)</button>`:''}`:`<div class="empty"><div style="font-size:40px">💟</div><b>Nog geen creaties gevonden</b><p class="hint" style="margin:9px 0 0">Begin met + Create of pas je filter aan.</p></div>`}
+function renderChoose(){bindHeaderBack('Create new','catalog');root.innerHTML=`<p class="eyebrow">💟 New creation</p><h1>Wat wil je maken?</h1><p class="hint">Je kunt meteen opslaan, ook met lege tekstvelden.</p><div class="modegrid"><button class="mode" data-create="Regular">🖤 Regular<span>Gewone bot met eigen verhaal, user role en dialogen.</span></button><button class="mode" data-create="Theme">💟 Theme<span>Extra plek voor thema-vereisten en user role.</span></button><button class="mode" data-create="Multi">👥 Multi<span>Meerdere personages en gezamenlijke background.</span></button></div><div class="section soft"><p class="hint" style="margin:0">Alle creaties komen in dezelfde catalogus. Je kunt hun type later nog wijzigen.</p></div>`}
+function renderEditor(){viewName='editor';bindHeaderBack('character editor','catalog');if(!cur.dialogue?.length)cur.dialogue=[{id:uid(),label:'',text:''}];cur.limits=cur.limits||{};cur.avatars=cur.avatars||{main:null,spicy:null,reserve:null};cur.identityIds=cur.identityIds||[];cur.relations=cur.relations||{};
+let title=cur.name||cur.title||'Untitled character';root.innerHTML=`<div class="editorheading"><span style="font-size:10px">TEST</span><div class="edavatar">${imageBox(avatarFor(cur))}</div><div class="edtitle"><p class="eyebrow" style="margin-bottom:4px">${esc(cur.type)} · ${esc(cur.status)}</p><h1>${esc(title)}</h1><p class="hint">Laatste wijziging: ${date(cur.updatedAt)}</p></div></div><div class="row editor-tools"><button class="button tiny" data-action="save" title="Bewaar de huidige wijzigingen (die worden ook automatisch opgeslagen)">Save changes</button><button class="button tiny" data-action="saveversion" title="Bewaar een aparte versie die je later kunt terugzetten">Save version</button><button class="button tiny" data-action="rewrite">New rewrite</button></div><p class="autosave-help">Auto-save staat aan · Save version bewaart een afzonderlijk herstelpunt.</p><nav class="tabs" aria-label="Editor tabs">${[['write','Story'],...(cur.type==='Theme'?[['theme','Theme']]:[]),['background','Background'],['tags','Tags'],['dialogue','Dialogue'],['avatars','Avatar'],['other','Other'],['cid','CID & links']].map(([id,l])=>`<button class="tab ${activeTab===id?'active':''}" data-tab="${id}">${l}</button>`).join('')}</nav><div id="tabbody">${editorTab()}</div>`;setFlag('✓ opgeslagen',true);refreshCounts();refreshHistoryButtons()}
+function editorTab(){if(activeTab==='write')return writeTab();if(activeTab==='background')return fieldsFor(['background']);if(activeTab==='tags')return tagsTab();if(activeTab==='theme')return themeTab();if(activeTab==='other')return otherTab();if(activeTab==='cid')return cidTab();if(activeTab==='dialogue')return dialogueTab();if(activeTab==='cast')return castTab();if(activeTab==='avatars')return avatarTab();if(activeTab==='versions')return versionsTab();return ''}
+function fInput(prop,label,ph=''){return `<div class="field"><label class="fieldlabel" for="f_${prop}">${esc(label)}</label><input type="text" id="f_${prop}" data-prop="${prop}" value="${esc(cur[prop]||'')}" placeholder="${esc(ph)}"></div>`}
+function editingTools(target){return `<button type="button" class="button edit-history" data-undo="${esc(target)}" title="Herstel laatste bewerking in dit veld" aria-label="Undo: laatste bewerking in dit veld">↶</button><button type="button" class="button edit-history" data-redo="${esc(target)}" title="Herhaal ongedaan gemaakte bewerking" aria-label="Redo: bewerking opnieuw uitvoeren">↷</button><button type="button" class="button find-open" data-findaction="toggle" data-target="${esc(target)}" aria-expanded="false" title="Find & replace">⌕</button>`}
+function findPanelHtml(target){return `<div class="find-panel" data-findpanel="${esc(target)}" hidden><div class="find-grid"><div><label class="find-label" for="find_term_${esc(target)}">Find</label><input id="find_term_${esc(target)}" type="search" data-findterm="${esc(target)}" placeholder="Zoek woord of zin" autocomplete="off"></div><div><label class="find-label" for="find_replace_${esc(target)}">Replace with</label><input id="find_replace_${esc(target)}" type="text" data-findreplacement="${esc(target)}" placeholder="Vervang door…" autocomplete="off"></div></div><div class="find-status"><span data-findstatus="${esc(target)}" aria-live="polite">Typ een zoekterm</span><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" data-findcase="${esc(target)}"> Match case</label></div><div class="find-buttons"><button type="button" class="button" data-findaction="previous" data-target="${esc(target)}">← Previous</button><button type="button" class="button" data-findaction="next" data-target="${esc(target)}">Next →</button><button type="button" class="button" data-findaction="replace" data-target="${esc(target)}">Replace</button><button type="button" class="button" data-findaction="replaceall" data-target="${esc(target)}">Replace all</button><button type="button" class="ghost" data-findaction="close" data-target="${esc(target)}">Close</button></div></div>`}
+function textField(id,label,base,ph){let lim=Number(cur.limits?.[id]??base),value=String(cur[id]||'');const single=id==='title',target=`f_${id}`;const entry=single?`<input type="text" spellcheck="true" id="${target}" data-prop="${id}" value="${esc(value)}" placeholder="${esc(ph)}">`:`<textarea spellcheck="true" id="${target}" data-prop="${id}" placeholder="${esc(ph)}">${esc(value)}</textarea>`;return `<div class="field" data-field="${id}"><div class="fieldtop"><label class="fieldlabel" for="${target}">${esc(label)}</label><div class="limitbox"><span class="count" id="cnt_${id}">${n(value.length)} / ${lim?n(lim):'∞'}</span><input aria-label="Limiet ${esc(label)}" title="Eigen tekenlimiet (0 = geen)" type="number" inputmode="numeric" min="0" max="1000000" value="${lim}" data-limit="${id}"></div></div>${entry}<div class="textactions"><button class="button" data-copyfield="${id}">Copy</button>${editingTools(target)}${single?'':`${id==='introduction'?'':`<button class="button" data-format="asterisk" data-target="${target}" title="Selectie tussen asterisks">* *</button>`}<button class="button" data-format="quote" data-target="${target}">“ ”</button>${['greeting','background'].includes(id)?`<button type="button" class="button" data-insert-token="{char}" data-target="${target}" title="Voeg {char} toe op de cursorpositie">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="${target}" title="Voeg {user} toe op de cursorpositie">{user}</button>`:''}`}</div>${findPanelHtml(target)}</div>`}
+const tagGroups={"Character Origin":"OC|Anime|Game|Movies&TV|Text Game|Celebrity","Identity":"Badboy|Billionaire|Criminal|Femboy|Friend|Furry|Killer|Mafia|Non-human|Puppy-boy|Student|Teacher|Tomboy|Vampire|Werewolf|YouTuber","Personality":"Caring|Clingy|Clumsy|Cold|Crazy|Cunning|Cute|Dedicated|Dominant|Easy angered|Ego-defense|Elegant|Energetic|Flirtatious|Funny|Gentle|Highly-intelligent|Independent|Jealous|Loyal|Manipulative|Manly|Mature|Mean|Naughty|Obsessive|Patient|Possessive|Protective|Pure|Reliable|Sensitive|Sharp-tongued|Shy|Softheart|Straightforward|Submissive|Sweet|Tsundere|Wild|Yandere","Story":"Adventure|Comedy|Crime|Enemies to lovers|Fantasy|First love|Forbidden love|Friends to lovers|Harem|Hatelove|Horror|Omegaverse|Paranormal|Reverse harem|Romance|RPG|Sci-Fi|Secret crush|Slice of life|BL|GL"};
+function fieldsFor(ids){return fieldSpecs.filter(x=>ids.includes(x[0])).map(x=>textField(...x)).join('')}
+function writeTab(){return fInput('name','Character name')+fieldsFor(['title','introduction','greeting'])}
+function otherTab(){return '<section class="section"><div class="two"><div class="field"><label>Type</label><select data-prop="type">'+kinds.map(x=>'<option '+(cur.type===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div><div class="field"><label>Status</label><select data-prop="status">'+statuses.map(x=>'<option '+(cur.status===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div></div>'+fInput('categories','Your categories')+fieldsFor(['personality','appearance','story'])+'</section>'+castTab()+versionsTab()}
+function cidTab(){return fInput('cid','PolyBuzz CID')+fInput('trackerUrl','Tracker / PolyBuzz link')+(safeUrl(cur.trackerUrl)?'<a class="button" target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(cur.trackerUrl))+'">Open link</a>':'')}
+function selectedTags(){return String(cur.tags||'').split(',').map(x=>x.trim()).filter(Boolean)}
+function tagPresets(){try{return JSON.parse(localStorage.getItem('studio-test-tag-presets')||'[]')}catch{return []}}
+function tagsTab(){let selected=selectedTags();return '<section class="section"><h2>Selected · '+selected.length+'</h2><div class="taggrid">'+selected.map(t=>'<button class="button selectedtag" data-studiotag="'+esc(t)+'">'+esc(t)+' ×</button>').join('')+'</div><h3>Presets</h3><div class="taggrid">'+tagPresets().map((p,i)=>'<button class="button" data-tagpreset="'+i+'">'+esc(p.name)+'</button>').join('')+'</div><div class="row"><input id="tagPresetName" placeholder="Preset name"><button class="button" data-save-tagpreset="1">Save preset</button></div></section>'+Object.entries(tagGroups).map(([name,items])=>'<section class="section"><h3>'+esc(name)+'</h3><div class="taggrid">'+items.split('|').map(t=>'<button class="button '+(selected.includes(t)?'selectedtag':'')+'" aria-pressed="'+selected.includes(t)+'" data-studiotag="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></section>').join('')}
+function themeTab(){return fInput('themeName','Theme name')+fInput('themeTag','Special theme tag')+textPlain('theme','Theme requirements','')+(cur.themeFields||[]).map((f,i)=>'<div class="field"><input aria-label="Field name" data-themeindex="'+i+'" data-themekey="label" value="'+esc(f.label)+'"><textarea data-themeindex="'+i+'" data-themekey="text">'+esc(f.text)+'</textarea><button class="button" data-theme-remove="'+i+'">Remove field</button></div>').join('')+'<button class="button" data-theme-add="1">＋ Add text field</button>'}
+function dialogueStats(){let pos=0,limit=Math.max(0,Number(cur.dialogueLimit??10000));return cur.dialogue.map((b,i)=>{let start=pos;pos+=String(b.text||'').length;let fit=Math.max(0,Math.min(String(b.text||'').length,limit-start));return {b,i,start,end:pos,fit,total:String(b.text||'').length,overflow:pos>limit}})}
+function dialogueTab(){const stats=dialogueStats(), total=stats.at(-1)?.end||0,lim=Number(cur.dialogueLimit??10000),over=total>lim;return `<section class="section"><div class="section-title"><h2>Dialogue Style</h2><div class="limitbox"><span class="count ${over?'warn':''}" id="dialogueTotal">${n(total)} / ${n(lim)}</span><input type="number" min="0" max="1000000" value="${lim}" data-dialoguelimit="1" aria-label="Dialogue Style totaal limiet" title="Totale PolyBuzz-limiet"></div></div><p class="hint">Ieder blok wordt afzonderlijk gekopieerd. Je mag doorschrijven boven de grens.</p><div class="footerline"><div class="bar"><div id="dialoguebar" style="width:${lim?Math.min(100,total/lim*100):100}%" class="${over?'over':''}"></div></div></div><div id="overNotice">${over?`<div class="inline-warning">⚠ ${n(total-lim)} tekens boven je ingestelde limiet. Oranje markering toont precies waar de grens valt.</div>`:''}</div><div id="dialogueList">${stats.map(s=>blockHtml(s)).join('')}</div><button class="primary" data-action="addblock" style="width:100%;margin-top:6px">＋ Add dialogue block</button></section>`}
+function blockHtml(s){let {b,i,total,fit,overflow}=s,partial=fit>0&&fit<total;const overHtml=overflow?`<div class="line-note">${fit===0?'Volledig buiten de limiet':`${n(fit)} tekens binnen · ${n(total-fit)} buiten de limiet`}</div><div class="preview-border" id="preview_${esc(b.id)}">${esc(b.text.slice(0,fit))}<span class="over-text">${esc(b.text.slice(fit))}</span></div>`:'';return `<div class="block" data-block="${esc(b.id)}"><div class="blockhead"><b>BLOCK ${String(i+1).padStart(2,'0')}</b><span class="${overflow?'overline':''}" id="blockcount_${esc(b.id)}">${n(total)} tekens${overflow?' · ⚠':''}</span></div><div class="field" style="margin-bottom:7px"><input aria-label="Label blok ${i+1}" placeholder="Label (optioneel, wordt niet gekopieerd)" data-blocklabel="${esc(b.id)}" value="${esc(b.label)}"></div><textarea spellcheck="true" id="dlg_${esc(b.id)}" data-blocktext="${esc(b.id)}" aria-label="Dialogue block ${i+1}" placeholder="Write your dialogue example…">${esc(b.text)}</textarea><div class="textactions"><button class="button" data-copyblock="${esc(b.id)}">Copy</button>${editingTools(`dlg_${b.id}`)}<button class="button" data-format="asterisk" data-blocktarget="${esc(b.id)}">* *</button><button class="button" data-format="quote" data-blocktarget="${esc(b.id)}">“ ”</button><button class="button" data-move="up" data-blockid="${esc(b.id)}" ${i===0?'disabled':''} aria-label="Blok omhoog">↑</button><button class="button" data-move="down" data-blockid="${esc(b.id)}" ${i===cur.dialogue.length-1?'disabled':''} aria-label="Blok omlaag">↓</button><button class="button" data-duplicate="${esc(b.id)}">⧉</button><button class="danger" data-removeblock="${esc(b.id)}">🗑</button></div>${findPanelHtml(`dlg_${b.id}`)}<div class="blockoverflow" id="overflow_${esc(b.id)}">${overHtml}</div></div>`}
+function refreshDialogue(){if(activeTab!=='dialogue')return;let stats=dialogueStats(),total=stats.at(-1)?.end||0,lim=Math.max(0,Number(cur.dialogueLimit??10000)),over=total>lim;const cnt=$('#dialogueTotal');if(cnt){cnt.textContent=`${n(total)} / ${n(lim)}`;cnt.className='count '+(over?'warn':'')}const bar=$('#dialoguebar');if(bar){bar.style.width=(lim?Math.min(100,total/lim*100):100)+'%';bar.className=over?'over':''}const notice=$('#overNotice');if(notice)notice.innerHTML=over?`<div class="inline-warning">⚠ ${n(total-lim)} tekens boven je ingestelde limiet. Oranje markering toont precies waar de grens valt.</div>`:'';stats.forEach(s=>{const c=document.getElementById('blockcount_'+s.b.id),o=document.getElementById('overflow_'+s.b.id);if(c){c.textContent=`${n(s.total)} tekens${s.overflow?' · ⚠':''}`;c.className=s.overflow?'overline':''}if(o)o.innerHTML=s.overflow?`<div class="line-note">${s.fit===0?'Volledig buiten de limiet':`${n(s.fit)} tekens binnen · ${n(s.total-s.fit)} buiten de limiet`}</div><div class="preview-border">${esc(s.b.text.slice(0,s.fit))}<span class="over-text">${esc(s.b.text.slice(s.fit))}</span></div>`:''})}
+function castTab(){let linked=cur.identityIds||[];return `<section class="section"><div class="section-title"><h2>🪪 Linked identities / cast</h2><button class="button tiny" data-nav="identities">Identity Vault ↗</button></div><p class="hint">Één passport kun je in meerdere bots gebruiken. Multi-bots kunnen meerdere paspoorten koppelen.</p>${identities.length?identities.map(i=>`<label class="selectcheck"><input type="checkbox" data-cast="${esc(i.id)}" ${linked.includes(i.id)?'checked':''}><b>${esc(i.name||'Unnamed identity')}</b><small>${i.voiceName?esc(i.voiceName):'No voice yet'}</small></label>`).join(''):`<div class="empty">Nog geen paspoorten. <button class="button tiny" data-action="newidentity">＋ Create passport</button></div>`}${linked.length?`<h3 style="margin-top:17px">Relationships with {user}</h3><p class="hint">Bepaal uitsluitend de relatie en dynamiek. Appearance en persoonlijkheid van {user} blijven vrij.</p>${linked.map(id=>{const i=identities.find(x=>x.id===id);if(!i)return '';const r=cur.relations[id]||{};return `<div class="block"><b>${esc(i.name||'Unnamed')}</b><div class="field" style="margin-top:10px"><label class="fieldlabel">Relationship to {user}</label><input data-relation="${esc(id)}" data-relationfield="role" value="${esc(r.role||'')}" placeholder="e.g. husband, enemy, secret crush"></div><div class="field" style="margin:0"><label class="fieldlabel">Dynamic / character's feelings</label><textarea data-relation="${esc(id)}" data-relationfield="dynamic" style="min-height:76px" placeholder="Wat voelt/doet dit character? Niet invullen wat {user} voelt.">${esc(r.dynamic||'')}</textarea></div></div>`}).join('')}`:''}</section><section class="section"><h2>💜 User Role — open identity</h2><p class="hint">{user} mag zelf bepalen wie die is. Leg alleen vast wat voor deze bot of dit thema nodig is.</p><div class="two"><div class="field"><label class="fieldlabel">Narrative POV</label><select data-prop="pov"><option value="you" ${cur.pov==='you'?'selected':''}>Second person · you</option><option value="I" ${cur.pov==='I'?'selected':''}>First person · I</option><option value="third" ${cur.pov==='third'?'selected':''}>Third person</option><option value="mixed" ${cur.pov==='mixed'?'selected':''}>Mixed / custom</option></select></div><div class="field"><label class="fieldlabel">Narrator</label><select data-prop="narrator"><option value="user" ${cur.narrator==='user'?'selected':''}>{user}</option><option value="char" ${cur.narrator==='char'?'selected':''}>{char}</option><option value="other" ${cur.narrator==='other'?'selected':''}>Other</option></select></div></div>${textPlain('userRole','Fixed user role / story facts','e.g. married for three years; no occupation fixed')}${textPlain('userDynamics','Relationship dynamics / character reactions','e.g. when {user} stops chasing him, he wants her back')}${textPlain('userFreedom','What stays open to the player?','e.g. {user} appearance, job, feelings, reactions: open')}${cur.type==='Theme'?textPlain('theme','Theme requirements','Welke rol of verhaalfacts vereist het thema?'):''}</section>`}
+function textPlain(id,label,placeholder){return `<div class="field"><div class="fieldtop"><label class="fieldlabel" for="f_${id}">${esc(label)}</label><span class="count" id="cnt_${id}">${n(String(cur[id]||'').length)} tekens</span></div><textarea id="f_${id}" style="min-height:92px" data-prop="${id}" placeholder="${esc(placeholder)}">${esc(cur[id]||'')}</textarea><div class="textactions"><button class="button" data-copyfield="${id}">Copy</button></div></div>`}
+function avatarTab(){return `<div class="navrow" style="margin:10px 0 14px"><button class="primary" data-nav="avatarhub">✳ Open Avatar Hub ↗</button></div><section class="section"><h2>🖼️ Project avatars</h2><p class="hint">Bewaar main, spicy en reserve apart. Het paspoort kan daarnaast een vaste gezichtsreferentie hebben.</p>${avatarSlots('project')}<p class="hint">Afbeeldingen worden verkleind voor lokale opslag. Originele bestanden blijven buiten deze app staan.</p></section><section class="section"><h2>🪪 Identity references</h2>${cur.identityIds?.length?cur.identityIds.map(id=>{let i=identities.find(x=>x.id===id);return i?`<div class="row spread" style="padding:9px 0;border-top:1px solid var(--line)"><span>${esc(i.name)} · ${esc(i.voiceName||'Voice not set')}</span><button class="button tiny" data-open-identity="${esc(id)}">Open passport ↗</button></div>`:''}).join(''):'<p class="hint">Koppel een identity via Cast & User om vaste face references en voices te hergebruiken.</p>'}</section>`}
+function avatarSlots(mode){return ['main','spicy','reserve'].map(slot=>{let image=cur.avatars?.[slot],lab={main:'Main / published',spicy:'Spicy / alternate',reserve:'Reserve / back-up'}[slot];return `<div class="avatar-upload"><div class="avatar-preview">${image?`<img src="${image}" alt="${lab}">`:'👤'}</div><div class="avatar-body"><b style="font-size:13px">${lab}</b><div class="actions" style="margin-top:7px"><label class="filelabel">＋ Upload<input type="file" accept="image/*" data-avatar="${slot}" data-mode="${mode}"></label>${image?`<button class="danger tiny" data-deleteavatar="${slot}">Remove</button>`:''}</div></div></div>`}).join('')}
+function versionsTab(){let arr=(cur.revisions||[]).slice().reverse();return `<section class="section"><h2>🕒 Saved versions</h2><p class="hint">Maak bewust een snapshot voor grote rewrites. Autosave bewaart je actuele draft; snapshots bewaren tekst, instellingen en dialogue blocks. Avatars blijven apart bewaard.</p><div class="field">${fInput('versionLabel','Snapshot label','e.g. Original published, Greeting rewrite…')}</div><button class="primary" data-action="saveversion">＋ Save version</button>${arr.length?arr.map(v=>`<div class="block"><div class="row spread"><div><b>${esc(v.label||'Snapshot')}</b><div class="hint">${new Date(v.at).toLocaleString('nl-NL')}</div></div><button class="button tiny" data-restoreversion="${esc(v.id)}">↶ Restore</button></div><div class="hint">${n(v.data?.dialogue?.length||0)} dialogue blocks · ${n(v.data?.background?.length||0)} background tekens</div></div>`).join(''):'<p class="hint" style="margin-top:15px">Nog geen snapshots.</p>'}<hr class="divider"><button class="danger tiny" data-action="deleteproject">🗑 Delete project</button></section>`}
+function refreshCounts(){fieldSpecs.forEach(([id,,base])=>{let e=document.getElementById('cnt_'+id),area=document.getElementById('f_'+id);if(!e)return;let value=String(cur?.[id]||''),lim=Number(cur.limits?.[id]??base);e.textContent=n(value.length)+' / '+(lim?n(lim):'∞');e.className='count'+(lim&&value.length>lim?' warn':lim&&value.length>lim*.9?' near':'');area?.classList.toggle('overfield',!!(lim&&value.length>lim))});['userRole','userDynamics','userFreedom','theme'].forEach(id=>{let el=document.getElementById('cnt_'+id);if(el)el.textContent=n(String(cur[id]||'').length)+' tekens'});refreshDialogue()}
+function renderVault(){viewName='identities';navHeader();root.innerHTML=`<div class="row spread"><div><p class="eyebrow">Identity vault</p><h1 style="margin:0">Character passports 🪪</h1><p class="hint">${n(identities.length)} vaste identities · avatars & voices</p></div><button class="primary" data-action="newidentity">＋ Passport</button></div><div class="navrow" style="margin:12px 0"><button class="button tiny" data-nav="catalog">← Catalog</button></div>${identities.length?`<div class="cards">${identities.slice().sort((a,b)=>stamp(b).localeCompare(stamp(a))).map(i=>card(i,'identity')).join('')}</div>`:`<div class="empty">👤<br><b>Nog geen paspoorten</b><p class="hint">Maak bijvoorbeeld een vaste identity voor Kade, herbruikbaar in meerdere bots.</p></div>`}`}
+function renderIdentity(){viewName='identity';bindHeaderBack('character passport','identities');const linked=projects.filter(p=>p.identityIds?.includes(cur.id));root.innerHTML=`<div class="editorheading"><div class="edavatar">${imageBox(cur.avatars?.main)}</div><div class="edtitle"><p class="eyebrow">🪪 Character Passport</p><h1>${esc(cur.name||'Unnamed identity')}</h1><p class="hint">Gebruikt in ${linked.length} bot(s)</p></div></div><section class="section"><h2>Identity</h2>${fInput('name','Name','e.g. Kade')}${fInput('aliases','Aliases','Kade - MBF, MBF…')}<div class="two"><div>${fInput('age','Default age (optional)','27')}</div><div>${fInput('voiceName','Default voice name','Voice name')}</div></div>${textPlain('appearance','Fixed face / appearance reference','Hair, eyes, jawline, skin texture…')}${fInput('voiceId','Voice ID or label','Optional ID / voice name')}${textPlain('voiceNotes','Voice notes','Deep, raspy, soft spoken…')}</section><section class="section"><h2>Face references</h2>${avatarSlots('identity')}</section><section class="section"><div class="row spread"><h2 style="margin:0">Avatar prompts</h2><button class="primary tiny" data-nav="avatarhub">✳ Open Avatar Hub ↗</button></div><h3 style="margin-top:15px">Simple prompt builder</h3><p class="hint">Selecteer onderdelen. Je identity-beschrijving wordt gecombineerd met de chips, zonder je vaste uiterlijk te veranderen.</p>${textPlain('promptBase','Base prompt additions','Your own reusable base prompt…')}<div class="promptchips">${promptChips.map(c=>`<button class="chip ${cur.selectedChips?.includes(c)?'on':''}" data-promptchip="${esc(c)}" aria-pressed="${cur.selectedChips?.includes(c)?'true':'false'}">${esc(c)}</button>`).join('')}</div><div class="block"><div class="fieldtop"><b>Generated prompt</b><button class="primary tiny" data-action="copyprompt">📋 Copy prompt</button></div><p id="promptoutput" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;font-size:13px">${esc(buildPrompt())||'<span class="hint">Voeg appearance, base prompt of chips toe.</span>'}</p></div></section><section class="section"><h2>🔗 Your tools</h2>${fInput('generatorUrl','Image generator shortcut (URL)','https://...')}${fInput('editorUrl','Image editor shortcut (URL)','https://...')}<div class="actions">${safeUrl(cur.generatorUrl)?`<a class="button tiny" href="${esc(safeUrl(cur.generatorUrl))}" target="_blank" rel="noopener noreferrer">↗ Generator</a>`:''}${safeUrl(cur.editorUrl)?`<a class="button tiny" href="${esc(safeUrl(cur.editorUrl))}" target="_blank" rel="noopener noreferrer">↗ Editor</a>`:''}</div></section><section class="section"><h2>Linked bots</h2>${linked.length?linked.map(p=>`<button class="button" data-open-project="${esc(p.id)}" style="margin:3px">${esc(p.name||p.title||'Untitled')} ↗</button>`).join(''):'<p class="hint">Koppel dit passport via Cast & User in een bot.</p>'}</section><div class="savebar"><button class="button" data-action="save">💾 Save now</button><button class="danger tiny" data-action="deleteidentity">Delete passport</button></div>`;setFlag('✓ opgeslagen',true)}
+function buildPrompt(){return [cur?.appearance,cur?.promptBase,...(cur?.selectedChips||[])].filter(Boolean).join(', ')}
+function renderData(){viewName='data';navHeader();root.innerHTML=`<p class="eyebrow">💾 Data & backup</p><h1>Keep your archive safe</h1><div class="section"><h2>Export backup</h2><p class="hint">Download één JSON-bestand met alle creaties, tekstversies, paspoorten, Avatar Hub prompts, presets en opgeslagen afbeeldingen. Maak regelmatig een kopie buiten je browser.</p><button class="primary" data-action="export">↓ Export full backup</button></div><div class="section"><h2>Import backup</h2><p class="hint">Voeg creaties en identities uit een eerder geëxporteerd Bot Studio JSON-bestand samen met de huidige gegevens. Bij gelijke ID's behoudt de app je bestaande gegevens.</p><label class="filelabel">＋ Choose backup file<input type="file" id="importFile" accept=".json,application/json"></label><p class="hint">Geen verbinding met de Stats Tracker. De oorspronkelijke tracker of zijn data worden niet gewijzigd.</p></div><div class="section"><h2>Storage & privacy</h2><p class="hint">De studio gebruikt IndexedDB op dit apparaat, in deze browser en onder deze website-adres. Je wachtwoord wordt gecontroleerd via dezelfde Cloudflare Worker als de Bot Tracker. Je creaties en avatars worden niet via die Worker opgeslagen: ze blijven lokaal in IndexedDB. Er is nog geen automatische cloudsynchronisatie. Browsergegevens wissen kan je archief verwijderen. De opslag is dus géén vervanging voor regelmatige back-ups.</p><p class="hint">Voor betrouwbaar gebruik op je iPhone: plaats dit bestand op een eigen HTTPS-webadres en voeg die pagina toe aan je beginscherm. Open niet uitsluitend een losse lokale HTML-file in Bestanden.</p><div class="actions"><button class="button tiny" data-nav="catalog">← Catalog</button><button class="button tiny" data-nav="identities">🪪 Identity Vault</button></div></div>`}
+function updateCur(prop,val){if(!cur)return;cur[prop]=val;deferSave()}
+// Remember the last caret/selection of each writing field (including on iOS Safari).
+// Local, per-field editing history. Never overwrites saved versions or other fields.
+const editorHistories=new Map(), editorFinds=new Map();
+const HISTORY_MAX=80;
+function historyKey(el){if(!el||!cur||viewName!=='editor')return null;if((el.dataset?.prop&&fieldSpecs.some(x=>x[0]===el.dataset.prop))||el.dataset?.blocktext){return cur.id+'::'+(el.dataset.blocktext?'dialogue:'+el.dataset.blocktext:'field:'+el.dataset.prop)}return null}
+function historyOf(el){const key=historyKey(el);if(!key)return null;if(!editorHistories.has(key))editorHistories.set(key,{undo:[],redo:[],lastValue:el.value,lastStart:el.selectionStart||0,lastEnd:el.selectionEnd||0,lastAt:0,lastKind:'',pending:false});return editorHistories.get(key)}
+function editState(el){return {value:el.value,start:el.selectionStart??0,end:el.selectionEnd??0}}
+function pushUndo(h,state){if(!h.undo.length||h.undo[h.undo.length-1].value!==state.value){h.undo.push(state);if(h.undo.length>HISTORY_MAX)h.undo.shift()}h.redo=[]}
+function beforeEditorInput(e){const el=e.target,h=historyOf(el);if(!h)return;const kind=String(e.inputType||'');const isTyping=kind==='insertText'||kind==='deleteContentBackward'||kind==='deleteContentForward';const nowMs=Date.now();const grouping=isTyping&&kind===h.lastKind&&nowMs-h.lastAt<650;if(!grouping)pushUndo(h,editState(el));h.lastAt=nowMs;h.lastKind=kind;h.pending=true}
+function afterEditorInput(el,e){const h=historyOf(el);if(!h)return;if(e.isTrusted&&!h.pending&&h.lastValue!==el.value){pushUndo(h,{value:h.lastValue,start:h.lastStart,end:h.lastEnd})}h.pending=false;h.lastValue=el.value;h.lastStart=el.selectionStart??el.value.length;h.lastEnd=el.selectionEnd??el.value.length;refreshHistoryButtons()}
+function saveEditUndo(el){const h=historyOf(el);if(!h)return;pushUndo(h,editState(el));h.lastAt=0;h.lastKind='';h.pending=false}
+function refreshHistoryButtons(){root.querySelectorAll('button[data-undo],button[data-redo]').forEach(btn=>{const el=document.getElementById(btn.dataset.undo||btn.dataset.redo),h=el?historyOf(el):null;btn.disabled=!(h&&(btn.dataset.undo?h.undo.length:h.redo.length))})}
+function applyEditState(el,state){el.value=state.value;try{el.focus({preventScroll:true})}catch(_){el.focus()}el.setSelectionRange(Math.min(state.start,el.value.length),Math.min(state.end,el.value.length));el.dispatchEvent(new Event('input',{bubbles:true}));rememberFieldCaret(el)}
+function editUndoRedo(el,direction){const h=historyOf(el);if(!h)return;const from=direction==='undo'?h.undo:h.redo,to=direction==='undo'?h.redo:h.undo;if(!from.length)return;const prior=editState(el),state=from.pop();to.push(prior);h.lastAt=0;h.lastKind='';applyEditState(el,state);refreshHistoryButtons()}
+function findStateFor(el){const key=historyKey(el);if(!key)return null;if(!editorFinds.has(key))editorFinds.set(key,{term:'',replacement:'',caseSensitive:false,index:-1});return editorFinds.get(key)}
+function findMatches(text,term,caseSensitive){if(!term)return [];const src=caseSensitive?text:text.toLowerCase(),needle=caseSensitive?term:term.toLowerCase();if(!needle)return [];const found=[];let from=0,pos;while((pos=src.indexOf(needle,from))!==-1&&found.length<10000){found.push({start:pos,end:pos+term.length});from=pos+Math.max(1,term.length)}return found}
+function refreshFindPanel(el){if(!el)return;const state=findStateFor(el),label=root.querySelector(`[data-findstatus="${el.id}"]`);if(!state||!label)return;const found=findMatches(el.value,state.term,state.caseSensitive);if(!state.term)label.textContent='Typ een zoekterm';else if(!found.length)label.textContent='Geen resultaten in dit tekstveld';else label.textContent=state.index>=0&&state.index<found.length?`${state.index+1} / ${found.length} gevonden`:`${found.length} gevonden · Next om te selecteren`;}
+function selectFindMatch(el,idx,found){if(!found.length)return;const state=findStateFor(el),m=found[idx];state.index=idx;try{el.focus({preventScroll:true})}catch(_){el.focus()}el.setSelectionRange(m.start,m.end);rememberFieldCaret(el);refreshFindPanel(el)}
+function editReplace(el,start,end,newText){saveEditUndo(el);el.setRangeText(newText,start,end,'end');el.dispatchEvent(new Event('input',{bubbles:true}));refreshFindPanel(el);}
+function findCommand(el,action){if(!el)return;const panel=root.querySelector(`[data-findpanel="${el.id}"]`),state=findStateFor(el);if(!panel||!state)return;
+ if(action==='toggle'){panel.hidden=!panel.hidden;root.querySelector(`[data-findaction="toggle"][data-target="${el.id}"]`)?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){const selected=el.value.slice(el.selectionStart||0,el.selectionEnd||0);if(selected&&selected.length<=100&&!selected.includes('\n')&&!state.term){state.term=selected;panel.querySelector('[data-findterm]').value=selected}refreshFindPanel(el);panel.querySelector('[data-findterm]')?.focus()}return}
+ if(action==='close'){panel.hidden=true;root.querySelector(`[data-findaction="toggle"][data-target="${el.id}"]`)?.setAttribute('aria-expanded','false');return}
+ const found=findMatches(el.value,state.term,state.caseSensitive);
+ if(!state.term){toast('Vul eerst een zoekterm in');panel.querySelector('[data-findterm]')?.focus();return}
+ if(!found.length){toast('Geen treffers in dit veld');refreshFindPanel(el);return}
+ if(action==='next'||action==='previous'){let idx;if(state.index>=0&&state.index<found.length)idx=(state.index+(action==='next'?1:-1)+found.length)%found.length;else{const caret=el.selectionStart??0;if(action==='next'){idx=found.findIndex(x=>x.start>=caret);if(idx<0)idx=0}else{idx=found.findLastIndex(x=>x.end<=caret);if(idx<0)idx=found.length-1}}selectFindMatch(el,idx,found);return}
+ if(action==='replace'){let idx=found.findIndex(m=>m.start===el.selectionStart&&m.end===el.selectionEnd);if(idx<0&&state.index>=0&&state.index<found.length)idx=state.index;if(idx<0){selectFindMatch(el,0,found);toast('Treffer geselecteerd · tik nogmaals op Replace');return}const match=found[idx];editReplace(el,match.start,match.end,state.replacement);state.index=-1;const nextFound=findMatches(el.value,state.term,state.caseSensitive);if(nextFound.length){let next=nextFound.findIndex(m=>m.start>=match.start+state.replacement.length);if(next<0)next=0;selectFindMatch(el,next,nextFound)}else refreshFindPanel(el);return}
+ if(action==='replaceall'){if(!confirm(`Alle ${found.length} treffers in dit tekstveld vervangen?`))return;let result='',cursor=0;for(const m of found){result+=el.value.slice(cursor,m.start)+state.replacement;cursor=m.end}result+=el.value.slice(cursor);saveEditUndo(el);el.value=result;el.dispatchEvent(new Event('input',{bubbles:true}));state.index=-1;refreshFindPanel(el);toast(`${found.length} treffers vervangen`);return}
+}
+const fieldCarets=new Map();
+function rememberFieldCaret(ta){if(ta && ta.matches?.('textarea[data-prop]') && typeof ta.selectionStart==='number'){fieldCarets.set(ta.id,[ta.selectionStart,ta.selectionEnd])}}
+function insertFieldToken(ta,token){
+ if(!ta || (token!=='{char}' && token!=='{user}'))return;
+ const cached=fieldCarets.get(ta.id);
+ const len=ta.value.length;
+ let start=Math.max(0,Math.min(len,cached?cached[0]:len));
+ let end=Math.max(start,Math.min(len,cached?cached[1]:start));
+ try{ta.focus({preventScroll:true})}catch(_){ta.focus()}
+ saveEditUndo(ta);
+ ta.setRangeText(token,start,end,'end');
+ ta.setSelectionRange(start+token.length,start+token.length);
+ rememberFieldCaret(ta);
+ ta.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function formatSelection(ta,mode){if(!ta)return;saveEditUndo(ta);ta.focus();let a=ta.selectionStart,b=ta.selectionEnd,value=ta.value,left=mode==='quote'?'"':'*',right=mode==='quote'?'"':'*';ta.value=value.slice(0,a)+left+value.slice(a,b)+right+value.slice(b);ta.setSelectionRange(a+left.length,b+left.length);ta.dispatchEvent(new Event('input',{bubbles:true}))}
+async function copyText(str){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(str)}else throw Error('fallback');toast('📋 Gekopieerd!')}catch(e){const ta=document.createElement('textarea');ta.value=str;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();try{let ok=document.execCommand('copy');toast(ok?'📋 Gekopieerd!':'Kopiëren niet beschikbaar op deze pagina')}catch(e){toast('Kopiëren niet beschikbaar — selecteer de tekst zelf')}ta.remove()}}
+function createSnapshot(){let label=(cur.versionLabel||'').trim()||'Saved version';const keys=['name','type','status','title','introduction','greeting','background','personality','appearance','story','theme','categories','tags','pov','narrator','userRole','userDynamics','userFreedom','cid','trackerUrl','limits','dialogueLimit','dialogue','identityIds','relations','ageOverride'];const data={};keys.forEach(k=>data[k]=clone(cur[k]??null));cur.revisions=cur.revisions||[];cur.revisions.push({id:uid(),at:now(),label,data});cur.versionLabel='';return saveCurrent().then(()=>{toast('🕒 Snapshot bewaard');if(activeTab==='versions')renderEditor()})}
+async function restoreSnapshot(id){let item=cur.revisions?.find(v=>v.id===id);if(!item)return;if(!confirm('Deze versie terugzetten? Je huidige tekst wordt vervangen. Sla eerst een snapshot op als je die wilt bewaren.'))return;let revs=cur.revisions, avatars=cur.avatars;Object.assign(cur,clone(item.data));cur.revisions=revs;cur.avatars=avatars;await saveCurrent();renderEditor();toast('Versie hersteld')}
+async function imgAsDataUrl(file){if(!file||!file.type.startsWith('image/'))throw Error('Kies een afbeelding.');if(file.size>20*1024*1024)throw Error('Afbeelding groter dan 20 MB.');const blobURL=URL.createObjectURL(file);try{const img=new Image();img.src=blobURL;await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});let max=980,scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.fillStyle='#1b191f';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',.84)}finally{URL.revokeObjectURL(blobURL)}}
+async function exportBackup(){await flush();let data={application:'PolyBuzz Bot Studio',schemaVersion:2,exportedAt:now(),projects:await all('projects'),identities:await all('identities'),avatarPrompts:await all('avatarPrompts')};const json=JSON.stringify(data),blob=new Blob([json],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='bot-studio-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);toast('💾 Back-up gedownload')}
+async function importBackup(file){try{if(file.size>110*1024*1024)throw Error('Back-up is te groot');let raw=JSON.parse(await file.text());if(raw.application!=='PolyBuzz Bot Studio'||![1,2].includes(raw.schemaVersion)||!Array.isArray(raw.projects)||!Array.isArray(raw.identities)||(raw.schemaVersion===2&&!Array.isArray(raw.avatarPrompts)))throw Error('Ongeldig Bot Studio V1-back-upbestand');if(raw.projects.length>15000||raw.identities.length>15000)throw Error('Te veel items');await flush();if(!confirm(`Importeren: ${raw.projects.length} bots, ${raw.identities.length} paspoorten en ${(raw.avatarPrompts||[]).filter(p=>p.type==='preset').length} prompt presets? Bestaande IDs worden niet overschreven.`))return;const existingP=new Set(projects.map(p=>p.id)),existingI=new Set(identities.map(i=>i.id));let newP=0,newI=0;for(const o of raw.identities){if(o&&typeof o.id==='string'&&!existingI.has(o.id)){await txRun('identities','put',o);newI++;existingI.add(o.id)}}for(const o of raw.projects){if(o&&typeof o.id==='string'&&!existingP.has(o.id)){await txRun('projects','put',o);newP++;existingP.add(o.id)}}const existingA=new Set((await all('avatarPrompts')).map(p=>p.id));let newA=0;for(const o of (raw.avatarPrompts||[])){if(o&&typeof o.id==='string'&&!existingA.has(o.id)){await txRun('avatarPrompts','put',o);newA++;existingA.add(o.id)}}projects=await all('projects');identities=await all('identities');const av=await all('avatarPrompts');avatarPresets=av.filter(p=>p.type==='preset');avatarCustomChips=av.find(p=>p.id==='__avatar_chips__')?.values||[];avatarWorkspace=av.find(p=>p.id==='__avatar_workspace__')||freshAvatarWorkspace();toast(`Import voltooid: ${newP} bots, ${newI} paspoorten en ${newA} avatar-items toegevoegd`);await go('catalog')}catch(e){toast('Import mislukt: '+e.message)}}
+async function handleClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.studiotag){let a=selectedTags();cur.tags=(a.includes(d.studiotag)?a.filter(t=>t!==d.studiotag):[...a,d.studiotag]).join(', ');deferSave();renderEditor();return}
+if(d.tagpreset!==undefined){let p=tagPresets()[Number(d.tagpreset)];if(p){cur.tags=p.tags.join(', ');deferSave();renderEditor()}return}
+if(d.saveTagpreset){let name=$('#tagPresetName').value.trim();if(name&&selectedTags().length){let p=tagPresets();p.push({name,tags:selectedTags()});localStorage.setItem('studio-test-tag-presets',JSON.stringify(p));renderEditor()}return}
+if(d.themeAdd){(cur.themeFields||=[]).push({label:'',text:''});deferSave();renderEditor();return}
+if(d.themeRemove!==undefined){if(confirm('Remove this theme field?')){cur.themeFields.splice(Number(d.themeRemove),1);deferSave();renderEditor()}return}
+if(d.apChip){const group=avatarChipGroup(d.apChip);let set=new Set(avatarWorkspace.selected||[]);if(set.has(d.apChip))set.delete(d.apChip);else{if(group&&!group.multiple)for(const opt of group.options)set.delete(opt);set.add(d.apChip)}avatarWorkspace.selected=[...set];for(const chip of root.querySelectorAll('[data-ap-chip]')){const active=set.has(chip.dataset.apChip);chip.classList.toggle('chosen',active);chip.setAttribute('aria-pressed',String(active))}avatarChanged();return}
+if(d.apQuick){const quick=QUICK_PROMPTS.find(x=>x.id===d.apQuick);if(quick){if(avatarWorkspace.manualPreview&&avatarWorkspace.editedPrompt?.trim()&&!confirm('Deze Quick Start vervangt je handmatig bewerkte prompt. Eerst als preset bewaren als je hem wilt behouden. Doorgaan?'))return;avatarWorkspace.selected=[...quick.selected];avatarWorkspace.manualPreview=false;avatarWorkspace.editedPrompt='';avatarChanged();renderAvatarHub();toast('Preset ingevuld — pas gerust aan')}return}
+if(d.apLoad){const p=avatarPresets.find(x=>x.id===d.apLoad);if(p){if(!confirm('Deze preset laden? Je huidige promptinstellingen worden vervangen.'))return;avatarUseSelectedPreset(p.data);toast('Preset geladen')}return}
+if(d.apDelete){const p=avatarPresets.find(x=>x.id===d.apDelete);if(!p)return;if(!confirm('Deze opgeslagen preset verwijderen?'))return;await txRun('avatarPrompts','delete',p.id);avatarPresets=avatarPresets.filter(x=>x.id!==p.id);renderAvatarHub();toast('Preset verwijderd');return}
+if(d.apRemovechip){if(!confirm('Deze eigen tag uit je bibliotheek verwijderen?'))return;avatarCustomChips=avatarCustomChips.filter(x=>x!==d.apRemovechip);avatarWorkspace.selected=avatarWorkspace.selected.filter(x=>x!==d.apRemovechip);await saveAvatarCustomChips();avatarChanged();renderAvatarHub();return}
+if(d.apAction){if(d.apAction==='addchip'){const el=$('#apCustomNew');let value=(el?.value||'').trim().replace(/\s+/g,' ');if(!value){toast('Typ eerst een tag');return}if([...AVATAR_SECTIONS.flatMap(g=>g.options),...avatarCustomChips].some(x=>x.toLowerCase()===value.toLowerCase())){toast('Deze tag bestaat al');return}if(avatarCustomChips.length>=100){toast('Maximum 100 eigen tags');return}avatarCustomChips.push(value);await saveAvatarCustomChips();avatarChanged();renderAvatarHub();toast('Eigen tag toegevoegd');return}
+if(d.apAction==='clear'){avatarWorkspace.selected=[];avatarChanged();renderAvatarHub();return}
+if(d.apAction==='copy'){let output=$('#apOutput')?.value??avatarOutput();if(!output.trim()){toast('Je prompt is nog leeg');return}await copyText(output);return}
+if(d.apAction==='rebuild'){if(avatarWorkspace.manualPreview&&!confirm('Opnieuw samenstellen? Dit vervangt je handmatig bewerkte prompt.'))return;avatarWorkspace.manualPreview=false;avatarWorkspace.editedPrompt='';avatarChanged();avatarUpdateDisplay();toast('Prompt opnieuw opgebouwd');return}
+if(d.apAction==='savepreset'){await flush();let name=String(avatarWorkspace.name||'').trim();if(!name){toast('Geef je prompt eerst een naam');$('#apName')?.focus();return}let data=clone(avatarWorkspace);delete data.id;delete data.type;const preset={id:uid(),type:'preset',name,createdAt:now(),updatedAt:now(),data};await txRun('avatarPrompts','put',preset);avatarPresets.push(preset);renderAvatarHub();toast('Preset opgeslagen');return}
+if(d.apAction==='passport'){const id=avatarWorkspace.identityId;if(id)await go('identity',id);return}
+}
+if(d.nav){await go(d.nav);return}if(d.openProject){await go('editor',d.openProject);return}if(d.openIdentity){await go('identity',d.openIdentity);return}if(d.tab){await flush();activeTab=d.tab;renderEditor();return}
+if(d.create){const p=projectNew(d.create);projects.push(p);await txRun('projects','put',p);await go('editor',p.id);toast('💟 Nieuwe draft opgeslagen');return}
+if(d.action==='newidentity'){const p=identityNew();identities.push(p);await txRun('identities','put',p);await go('identity',p.id);toast('🪪 Passport aangemaakt');return}
+if(d.action==='save'){await saveCurrent();toast('💾 Opgeslagen');return}
+if(d.action==='rewrite'&&currentKind==='project'){if(!confirm('Nieuwe rewrite maken? Je originele creatie blijft bewaard.'))return;let p=clone(cur);p.id=uid();p.name=(cur.name||cur.title||'Untitled')+' — rewrite';p.status='Rewrite';p.createdAt=now();p.updatedAt=p.createdAt;p.sourceId=cur.id;p.revisions=[];p.dialogue=(p.dialogue||[]).map(b=>({...b,id:uid()}));projects.push(p);await txRun('projects','put',p);await go('editor',p.id);toast('🔄 Rewrite als apart project opgeslagen');return}
+if(d.action==='deleteproject'&&currentKind==='project'){if(!confirm('Dit hele project verwijderen? Dit is definitief; exporteer eerst een back-up.'))return;let id=cur.id;await txRun('projects','delete',id);projects=projects.filter(p=>p.id!==id);cur=null;currentKind='';await go('catalog');toast('Project verwijderd');return}
+if(d.action==='saveversion'){if(currentKind==='project')await createSnapshot();return}
+if(d.action==='addblock'){cur.dialogue.push({id:uid(),label:'',text:''});deferSave();const target=$('#dialogueList');if(target){let i=cur.dialogue.length-1;target.insertAdjacentHTML('beforeend',blockHtml(dialogueStats()[i]));refreshDialogue();target.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
+if(d.undo){editUndoRedo(document.getElementById(d.undo),'undo');return}
+if(d.redo){editUndoRedo(document.getElementById(d.redo),'redo');return}
+if(d.findaction){findCommand(document.getElementById(d.target),d.findaction);return}
+if(d.insertToken){insertFieldToken(document.getElementById(d.target),d.insertToken);return}
+if(d.copyfield){await copyText(cur[d.copyfield]||'');return}
+if(d.copyblock){await copyText(cur.dialogue.find(x=>x.id===d.copyblock)?.text||'');return}
+if(d.format){const ta=d.target?document.getElementById(d.target):root.querySelector(`textarea[data-blocktext="${CSS.escape(d.blocktarget||'')}"]`);formatSelection(ta,d.format);return}
+if(d.removeblock){if(cur.dialogue.length<=1){cur.dialogue[0].text='';cur.dialogue[0].label='';deferSave();renderEditor();toast('Leeg blok behouden');return}if(!confirm('Dit Dialogue Style-blok verwijderen?'))return;cur.dialogue=cur.dialogue.filter(x=>x.id!==d.removeblock);deferSave();renderEditor();return}
+if(d.duplicate){let i=cur.dialogue.findIndex(x=>x.id===d.duplicate);if(i<0)return;let newB={...clone(cur.dialogue[i]),id:uid()};cur.dialogue.splice(i+1,0,newB);deferSave();renderEditor();return}
+if(d.move){let i=cur.dialogue.findIndex(x=>x.id===d.blockid),j=i+(d.move==='up'?-1:1);if(i<0||j<0||j>=cur.dialogue.length)return;[cur.dialogue[i],cur.dialogue[j]]=[cur.dialogue[j],cur.dialogue[i]];deferSave();renderEditor();return}
+if(d.restoreversion){await restoreSnapshot(d.restoreversion);return}
+if(d.deleteavatar){if(!confirm('Deze avatar uit deze collectie verwijderen?'))return;cur.avatars[d.deleteavatar]=null;await saveCurrent();currentKind==='project'?renderEditor():renderIdentity();return}
+if(d.promptchip){let xs=new Set(cur.selectedChips||[]);xs.has(d.promptchip)?xs.delete(d.promptchip):xs.add(d.promptchip);cur.selectedChips=[...xs];deferSave();b.classList.toggle('on',xs.has(d.promptchip));b.setAttribute('aria-pressed',String(xs.has(d.promptchip)));const o=$('#promptoutput');if(o)o.textContent=buildPrompt()||'Voeg appearance, base prompt of chips toe.';return}
+if(d.action==='copyprompt'){await copyText(buildPrompt());return}
+if(d.action==='deleteidentity'){const linked=projects.filter(p=>p.identityIds?.includes(cur.id));if(linked.length){toast(`Eerst ontkoppelen bij ${linked.length} bot(s)`);return}if(!confirm('Dit paspoort definitief verwijderen? Maak eerst een backup.'))return;let id=cur.id;await txRun('identities','delete',id);identities=identities.filter(x=>x.id!==id);cur=null;currentKind='';await go('identities');return}
+if(d.action==='export'){await exportBackup();return}
+if(b.id==='moreCards'){visibleCount+=48;updateCatalogList();return}
+}
+// Preserve the text selection before tapping the insertion toolbar.
+root.addEventListener('select',e=>rememberFieldCaret(e.target),true);
+root.addEventListener('input',e=>rememberFieldCaret(e.target),true);
+root.addEventListener('keyup',e=>rememberFieldCaret(e.target),true);
+root.addEventListener('pointerup',e=>rememberFieldCaret(e.target),true);
+root.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-insert-token]');if(b){const ta=document.getElementById(b.dataset.target);if(document.activeElement===ta)rememberFieldCaret(ta)}},true);
+root.addEventListener('click',handleClick);head.addEventListener('click',handleClick);
+root.addEventListener('input',e=>{let t=e.target,d=t.dataset;if(t.id==='search'){search=t.value;visibleCount=48;updateCatalogList();return}
+if(d.apProp){if(!avatarWorkspace)return;avatarWorkspace[d.apProp]=t.value;avatarChanged();if(d.apProp==='identityId'){const info=$('#apIdentityPreview');if(info)info.innerHTML=avatarIdentityHtml();const tools=$('#apTools');if(tools)tools.innerHTML=avatarToolsHtml()}return}
+if(d.apOutput){avatarWorkspace.editedPrompt=t.value;avatarWorkspace.manualPreview=true;avatarChanged();return}
+if(d.themeindex!==undefined){cur.themeFields[Number(d.themeindex)][d.themekey]=t.value;deferSave();return}if(d.prop){updateCur(d.prop,t.value);if(d.prop==='appearance'||d.prop==='promptBase'){let o=$('#promptoutput');if(o)o.textContent=buildPrompt()||'Voeg appearance, base prompt of chips toe.'}if(d.prop==='name'){const h=root.querySelector('.edtitle h1');if(h)h.textContent=t.value||'Untitled character'}refreshCounts();return}
+if(d.limit){cur.limits[d.limit]=Math.max(0,Math.min(1000000,Number(t.value)||0));deferSave();refreshCounts();return}
+if(d.dialoguelimit){cur.dialogueLimit=Math.max(0,Math.min(1000000,Number(t.value)||0));deferSave();refreshDialogue();return}
+if(d.blocktext){const bl=cur.dialogue.find(x=>x.id===d.blocktext);if(bl){bl.text=t.value;deferSave();refreshDialogue()}return}
+if(d.blocklabel){const bl=cur.dialogue.find(x=>x.id===d.blocklabel);if(bl){bl.label=t.value;deferSave()}return}
+if(d.relation){cur.relations[d.relation]=cur.relations[d.relation]||{};cur.relations[d.relation][d.relationfield]=t.value;deferSave();return}
+});
+root.addEventListener('beforeinput',beforeEditorInput);
+root.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.findterm||d.findreplacement){const el=document.getElementById(d.findterm||d.findreplacement);const state=findStateFor(el);if(!state)return;if(d.findterm){state.term=t.value;state.index=-1}else state.replacement=t.value;refreshFindPanel(el);return}if(historyKey(t)){afterEditorInput(t,e);refreshFindPanel(t)}});
+root.addEventListener('change',async e=>{const t=e.target,d=t.dataset;if(t.id==='statusFilter'){filter=t.value;visibleCount=48;updateCatalogList();return}if(t.id==='sortSelect'){sort=t.value;visibleCount=48;updateCatalogList();return}
+if(d.prop==='type'&&viewName==='editor'){renderEditor();return}if(d.findcase){const el=document.getElementById(d.findcase),state=findStateFor(el);if(state){state.caseSensitive=t.checked;state.index=-1;refreshFindPanel(el)}return}
+if(d.cast){const s=new Set(cur.identityIds||[]);t.checked?s.add(d.cast):s.delete(d.cast);cur.identityIds=[...s];deferSave();renderEditor();return}
+if(d.avatar){try{if(!t.files?.[0])return;setFlag('Afbeelding verwerken…');const data=await imgAsDataUrl(t.files[0]);cur.avatars=cur.avatars||{};cur.avatars[d.avatar]=data;await saveCurrent();currentKind==='project'?renderEditor():renderIdentity();toast('🖼️ Avatar opgeslagen')}catch(err){toast('Avatar niet opgeslagen: '+err.message)}return}
+if(t.id==='importFile'&&t.files?.[0])await importBackup(t.files[0]);
+});
+window.addEventListener('beforeunload',e=>{if(saveTimer){e.preventDefault();e.returnValue=''}});
+(async()=>{try{db=await openDB();projects=await all('projects');identities=await all('identities');const records=await all('avatarPrompts');avatarWorkspace=records.find(x=>x.id==='__avatar_workspace__')||freshAvatarWorkspace();avatarCustomChips=records.find(x=>x.id==='__avatar_chips__')?.values||[];avatarPresets=records.filter(x=>x.type==='preset');renderCatalog()}catch(e){root.innerHTML=`<div class="empty"><h2>Opslag niet beschikbaar</h2><p>Deze app heeft IndexedDB nodig. Open hem via HTTPS in Safari of een andere moderne browser. De gegevens van je Bot Tracker blijven onaangeraakt.</p><small>${esc(e.message)}</small></div>`;setFlag('⚠ fout')}})();
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const WORKER = 'https://bot-events.nnharmony.workers.dev';
+  const SESSION_KEY = 'botStudioWorkerPasswordSession:test';
+  const REMEMBER_KEY = 'botStudioWorkerPasswordRemember:test';
+  const REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
+  const gate = document.getElementById('studioGate');
+  const shell = document.getElementById('studioShell');
+  const form = document.getElementById('studioLoginForm');
+  const field = document.getElementById('studioPassword');
+  const button = document.getElementById('studioUnlockButton');
+  const status = document.getElementById('studioGateStatus');
+  let trying = false;
+  const readSaved = () => {
+    try {
+      const session = sessionStorage.getItem(SESSION_KEY);
+      if (session) return session;
+    } catch (_) {}
+    try {
+      const stored = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
+      if (stored && typeof stored.key === 'string' && stored.key && Number(stored.expiresAt) > Date.now()) return stored.key;
+    } catch (_) {}
+    return '';
+  };
+  const forget = () => {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+    try { localStorage.removeItem(REMEMBER_KEY); } catch (_) {}
+  };
+  const remember = password => {
+    try { sessionStorage.setItem(SESSION_KEY, password); } catch (_) {}
+    try { localStorage.setItem(REMEMBER_KEY, JSON.stringify({key:password, expiresAt:Date.now()+REMEMBER_MS})); } catch (_) {}
+  };
+  async function unlock(password) {
+    if (trying || !password) return;
+    trying = true;
+    button.disabled = true;
+    status.textContent = 'unlocking…';
+    try {
+      const response = await fetch(WORKER + '/unlock', {
+        method:'POST',
+        headers: {'x-events-key':password,'x-events-profile':'main'},
+        cache:'no-store'
+      });
+      if (!response.ok) {
+        let message = 'Wrong password';
+        try { const result = await response.json(); message = result.error || message; } catch (_) {}
+        throw new Error(message);
+      }
+      remember(password);
+      field.value = '';
+      gate.hidden = true;
+      shell.hidden = false;
+      status.textContent = '';
+    } catch (error) {
+      forget();
+      gate.hidden = false;
+      shell.hidden = true;
+      status.textContent = error instanceof TypeError ? 'Kan Cloudflare niet bereiken. Controleer je verbinding.' : String(error.message || 'Unlock failed');
+    } finally {
+      trying = false;
+      button.disabled = false;
+    }
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); unlock(field.value.trim()); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('#studioLockButton')) {
+      forget();
+      field.value = '';
+      shell.hidden = true;
+      gate.hidden = false;
+      status.textContent = '';
+      field.focus();
+    }
+  });
+  const previous = readSaved();
+  if (previous) unlock(previous); else field.focus();
+})();
+</script>
+</body>
+</html>
