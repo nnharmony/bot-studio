@@ -216,7 +216,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
       <label class="fieldlabel" for="studioPassword">password</label>
       <div class="studio-gate-row">
         <input type="password" id="studioPassword" name="password" autocomplete="current-password" required autofocus>
-        <button type="submit" id="studioUnlockButton" class="primary">unlock</button>
+        <button type="button" id="studioUnlockButton" class="primary">unlock</button>
       </div>
       <p class="studio-gate-status" id="studioGateStatus" role="status" aria-live="polite"></p>
     </form>
@@ -525,7 +525,8 @@ window.addEventListener('beforeunload',e=>{if(saveTimer){e.preventDefault();e.re
     try { localStorage.setItem(REMEMBER_KEY, JSON.stringify({key:password, expiresAt:Date.now()+REMEMBER_MS})); } catch (_) {}
   };
   async function unlock(password) {
-    if (trying || !password) return;
+    if (trying) return;
+    if (!password) { status.textContent='Vul je wachtwoord in.'; return; }
     trying = true;
     button.disabled = true;
     status.textContent = 'unlocking…';
@@ -543,11 +544,14 @@ window.addEventListener('beforeunload',e=>{if(saveTimer){e.preventDefault();e.re
       remember(password);
       field.value = '';
       gate.hidden = true;
+      gate.style.setProperty('display','none','important');
       shell.hidden = false;
+      shell.style.removeProperty('display');
       status.textContent = '';
     } catch (error) {
       forget();
       gate.hidden = false;
+      gate.style.removeProperty('display');
       shell.hidden = true;
       status.textContent = error instanceof TypeError ? 'Kan Cloudflare niet bereiken. Controleer je verbinding.' : String(error.message || 'Unlock failed');
     } finally {
@@ -556,12 +560,15 @@ window.addEventListener('beforeunload',e=>{if(saveTimer){e.preventDefault();e.re
     }
   }
   form.addEventListener('submit', e => { e.preventDefault(); unlock(field.value.trim()); });
+  button.addEventListener('click', e => { e.preventDefault(); unlock(field.value.trim()); });
+  field.addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();unlock(field.value.trim());} });
   document.addEventListener('click', e => {
     if (e.target.closest('#studioLockButton')) {
       forget();
       field.value = '';
       shell.hidden = true;
       gate.hidden = false;
+      gate.style.removeProperty('display');
       status.textContent = '';
       field.focus();
     }
