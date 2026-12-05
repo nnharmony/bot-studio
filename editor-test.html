@@ -223,6 +223,23 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-writing-dock .find-status{margin:4px 0 0}
 #tabbody:has(~ .studio-writing-dock) .field>.textactions{display:none!important}
 #tabbody:has(~ .studio-writing-dock) .block>.textactions>button:is([data-copyblock],[data-undo],[data-redo],[data-findaction],[data-format]){display:none!important}
+
+.studio-writing-dock .dock-actions{display:grid;grid-template-columns:minmax(0,1fr) max-content;overflow:visible}
+.studio-writing-dock .dock-core{display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.studio-writing-dock .dock-actions button{padding-inline:clamp(4px,1.05vw,7px)}
+.studio-writing-dock .extra-panel{background:var(--panel);border-radius:8px;padding:7px;margin:0 0 5px}
+.studio-writing-dock .extra-options,.studio-writing-dock .extra-symbols{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.studio-writing-dock .extra-panel button{padding:5px 8px;min-height:36px;font-size:12px}
+.studio-writing-dock .extra-symbols{margin-top:7px}
+.studio-writing-dock .extra-symbols button{min-width:37px;font-size:18px}
+.studio-extra-dialog{box-sizing:border-box;width:min(460px,calc(100% - 24px));max-height:76dvh;overflow:auto;overscroll-behavior:contain;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.studio-extra-dialog::backdrop{background:#100d12a0}
+.studio-extra-dialog .preview-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0 0}
+.studio-extra-dialog textarea{min-height:105px;margin-bottom:8px}
+.studio-extra-dialog .row button,.studio-extra-dialog .row a{font-size:13px}
+.studio-extra-dialog .row a{display:inline-flex;align-items:center;text-decoration:none}
+#apphead .studio-trash{font-variant-emoji:text}
+@media(max-width:390px){#apphead:has(.studio-trash) .brand{min-width:0;font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
@@ -345,7 +362,7 @@ function saveCurrent(){clearTimeout(saveTimer);if(viewName==='avatarhub'&&avatar
 async function flush(){if(saveTimer){clearTimeout(saveTimer);await saveCurrent()}else await writing.catch(()=>{})}
 function navHeader(){head.innerHTML=`<div class="brand"><span class="heart">💟</span> bot studio<span class="headsub">creator & archive</span></div><span class="saveflag" id="saveflag"></span><button class="iconbtn" id="studioLockButton" type="button" title="Studio vergrendelen" aria-label="Studio vergrendelen">🔒</button><button class="iconbtn" data-nav="data" aria-label="Back-up en instellingen">⚙</button>`}
 async function go(v,id,tab){await flush();cur=null;currentKind='';activeTab=tab||'write';viewName=v;navHeader();if(v==='catalog')renderCatalog();if(v==='choose')renderChoose();if(v==='identities')renderVault();if(v==='editor'){cur=projects.find(p=>p.id===id)||null;currentKind='project';if(cur)renderEditor();else renderCatalog()}if(v==='identity'){cur=identities.find(p=>p.id===id)||null;currentKind='identity';if(cur)renderIdentity();else renderVault()}if(v==='data')renderData();if(v==='avatarhub')renderAvatarHub();scrollTo({top:0,behavior:'instant'})}
-function bindHeaderBack(label, cbData){head.innerHTML=`<button class="iconbtn" data-nav="${cbData}" aria-label="Terug">←</button><div class="brand" style="font-size:19px">${esc(label)}<span class="headsub">bot studio 💟</span></div><span class="saveflag" id="saveflag">✓ opgeslagen</span><button class="iconbtn" id="studioLockButton" type="button" title="Studio vergrendelen" aria-label="Studio vergrendelen">🔒</button><button class="iconbtn" data-nav="data" aria-label="Back-up">⚙</button>`}
+function bindHeaderBack(label, cbData){head.innerHTML=`<button class="iconbtn" data-nav="${cbData}" aria-label="Terug">←</button><div class="brand" style="font-size:19px">${esc(label)}<span class="headsub">bot studio 💟</span></div><span class="saveflag" id="saveflag">✓ opgeslagen</span><button class="iconbtn" id="studioLockButton" type="button" title="Studio vergrendelen" aria-label="Studio vergrendelen">🔒</button>${viewName==='editor'&&currentKind==='project'?'<button class="iconbtn studio-trash" type="button" data-action="deleteproject" aria-label="Concept verwijderen" title="Concept verwijderen">🗑︎</button>':''}<button class="iconbtn" data-nav="data" aria-label="Back-up">⚙</button>`}
 function avatarFor(p){return p.avatars?.main||p.identityIds?.map(id=>identities.find(x=>x.id===id)?.avatars?.main).find(Boolean)||null}
 function imageBox(src,icon='👤'){return src?`<img src="${src}" alt="Character avatar" loading="lazy">`:`<span class="placeholder" aria-hidden="true">${icon}</span>`}
 function card(p,type){const src=type==='project'?avatarFor(p):p.avatars?.main;const name=type==='project'?(p.name||p.title||'Untitled character'):(p.name||'Unnamed identity');const summary=type==='project'?`${esc(p.type)} · ${date(stamp(p))}`:`Passport · ${date(stamp(p))}`;return `<button class="card" data-open-${type}="${esc(p.id)}"><div class="cardimage">${imageBox(src)}<span class="pill" style="position:absolute;top:8px;left:8px;background:#211e26d9">${type==='project'?esc(p.status):'🪪 Identity'}</span></div><div class="cardbody"><div class="cardtitle">${esc(name)}</div><div class="cardmeta"><span>${summary}</span><span>↗</span></div></div></button>`}
@@ -402,6 +419,87 @@ function historyKey(el){
  }
  return key?cur.id+'::'+key:null;
 }
+
+const studioInsertSymbols=['♡','♥︎','୨୧','☆','✦','✧','♪','∞','·','…','—','<3'];
+function studioExtrasHtml(target){
+ const t=esc(target), button=(kind,label)=>'<button type="button" class="button" data-extra="'+kind+'" data-target="'+t+'">'+label+'</button>';
+ return '<section class="extra-panel" aria-label="Extra tools" hidden><div class="extra-options">'+button('bold','****')+button('symbols','Symbols')+button('translate','Translate')+button('dictionary','Dictionary')+button('preview','Preview')+button('share','Share')+'</div><div class="extra-symbols" role="group" aria-label="Text symbols" hidden>'+studioInsertSymbols.map(x=>'<button type="button" class="button" data-extra="insert" data-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
+}
+function studioCloseExtras(dock){
+ if(!dock)return;
+ dock.querySelector('.extra-panel').hidden=true;
+ dock.querySelector('[data-extra="toggle"]').setAttribute('aria-expanded','false');
+ dock.querySelector('.extra-symbols').hidden=true;
+ if(dock.querySelector('.find-panel').hidden)dock.removeAttribute('data-search-open');
+}
+function studioDecorate(el,left,right=''){
+ if(!historyKey(el))return;
+ const [start,end]=[el.selectionStart??el.value.length,el.selectionEnd??el.value.length];
+ const text=el.value.slice(start,end);
+ saveEditUndo(el);
+ el.setRangeText(left+text+right,start,end,'end');
+ el.focus({preventScroll:true});
+ if(right)el.setSelectionRange(start+left.length,start+left.length+text.length);
+ el.dispatchEvent(new Event('input',{bubbles:true}));
+ rememberFieldCaret(el);
+}
+function studioPreviewHtml(value){
+ const h=esc(value);
+ return h.replace(/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g,(_,b,i)=>b!==undefined?'<strong>'+b+'</strong>':'<em>'+i+'</em>');
+}
+function studioDraftText(p){
+ const sections=[[null,p.title||p.name||'Untitled character'],['Introduction',p.introduction],['Greeting',p.greeting],['Background',p.background],['Theme',p.theme],['Story',p.story],['Personality',p.personality],['Appearance',p.appearance],['Tags',p.tags]];
+ for(const f of p.themeFields||[])sections.push([f.label||'Theme field',f.text]);
+ for(const [i,d] of (p.dialogue||[]).entries())sections.push([d.label||'Dialogue '+(i+1),d.text]);
+ return sections.filter(x=>x[1]).map(([heading,text])=>heading?heading+'\n'+text:text).join('\n\n');
+}
+function studioExtraDialog(title,html,prepare){
+ const dlg=document.createElement('dialog');
+ dlg.className='studio-extra-dialog';dlg.setAttribute('aria-label',title);
+ dlg.innerHTML='<div class="row spread"><h2 style="margin:0">'+esc(title)+'</h2><form method="dialog"><button class="ghost tiny">Close</button></form></div>'+html;
+ root.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ if(prepare)prepare(dlg);
+ dlg.showModal();
+}
+async function studioExtraCommand(el,d,b){
+ if(!el||!historyKey(el))return;
+ const dock=root.querySelector('.studio-writing-dock'),panel=dock?.querySelector('.extra-panel');
+ if(!panel)return;
+ const chosen=el.value.slice(el.selectionStart??0,el.selectionEnd??0);
+ if(d.extra==='toggle'){
+   if(!panel.hidden){studioCloseExtras(dock);return}
+   if(!dock.querySelector('.find-panel').hidden)findCommand(el,'close');
+   panel.hidden=false;b.setAttribute('aria-expanded','true');dock.setAttribute('data-search-open','');return;
+ }
+ if(d.extra==='symbols'){const symbols=panel.querySelector('.extra-symbols');symbols.hidden=!symbols.hidden;return}
+ if(d.extra==='insert'){if(studioInsertSymbols.includes(d.symbol))studioDecorate(el,d.symbol);studioCloseExtras(dock);return}
+ if(d.extra==='bold'){studioDecorate(el,'**','**');studioCloseExtras(dock);return}
+ if(d.extra==='preview'){studioExtraDialog('Preview','<div class="preview-text">'+(el.value?studioPreviewHtml(el.value):'<span class="muted">Dit tekstveld is nog leeg.</span>')+'</div>');return}
+ if(d.extra==='dictionary'){
+   const word=/^[\p{L}\p{M}'’-]{1,60}$/u.test(chosen.trim())?chosen.trim():'';
+   studioExtraDialog('Dictionary','<p class="hint">Zoek een Engels woord op. Alleen dit woord gaat naar het woordenboek als je de link opent.</p><input aria-label="English word" type="text" maxlength="60" value="'+esc(word)+'"><div class="row" style="margin-top:8px"><a class="button" data-dict target="_blank" rel="noopener noreferrer">Open Merriam-Webster</a></div>',dlg=>{
+     const input=dlg.querySelector('input'),link=dlg.querySelector('[data-dict]');
+     const sync=()=>{const v=input.value.trim();if(/^[\p{L}\p{M}'’-]{1,60}$/u.test(v)){link.href='https://www.merriam-webster.com/dictionary/'+encodeURIComponent(v);link.removeAttribute('aria-disabled')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true')}};
+     sync();input.addEventListener('input',sync);
+   });return;
+ }
+ if(d.extra==='translate'){
+   studioExtraDialog('Translate','<p class="hint">Kopieer de selectie of het actieve veld en plak de tekst zelf in Translate. Studio stuurt niets automatisch.</p><textarea aria-label="Text to translate">'+esc(chosen||el.value)+'</textarea><div class="row"><button type="button" class="button" data-copy-translation>Copy text</button><a class="button" href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">Open Google Translate</a></div>',dlg=>dlg.querySelector('button[data-copy-translation]').addEventListener('click',()=>copyText(dlg.querySelector('textarea').value)));return;
+ }
+ if(d.extra==='share'){
+   if(!cur||currentKind!=='project')return;
+   const title=cur.title||cur.name||'Bot Studio draft',text=studioDraftText(cur);
+   const mail='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(text.replace(/\r?\n/g,'\r\n'));
+   studioExtraDialog('Share draft','<p class="hint">Studio verstuurt niets. Open een mailconcept of kies zelf een app om je tekst te delen.</p><div class="row"><a class="button" data-studio-mail>Open mail draft</a><button type="button" class="button" data-share-native>Share…</button><button type="button" class="button" data-share-copy>Copy draft</button></div>'+(mail.length>1900?'<p class="hint">Dit concept is te lang voor een vooringevulde maillink. Gebruik Share of Copy draft en plak het in je mail.</p>':''),dlg=>{
+     const email=dlg.querySelector('[data-studio-mail]'),native=dlg.querySelector('[data-share-native]');
+     email.href=mail.length<=1900?mail:'mailto:?subject='+encodeURIComponent(title);
+     native.hidden=typeof navigator.share!=='function';
+     native.addEventListener('click',async()=>{try{await navigator.share({title,text})}catch(err){if(err?.name!=='AbortError')toast('Delen niet beschikbaar. Gebruik Copy draft.')}});
+     dlg.querySelector('[data-share-copy]').addEventListener('click',()=>copyText(text));
+   });
+ }
+}
+
 function studioDockViewport(){
  const v=window.visualViewport;
  const h=document.documentElement.clientHeight;
@@ -419,7 +517,7 @@ function studioDockFor(el){
  dock.removeAttribute('data-search-open');dock.dataset.target=el.id;
  const title=el.labels?.[0]?.textContent?.trim()||el.getAttribute('aria-label')||(el.dataset.themekey==='text'?'Theme text':el.dataset.relationfield||el.dataset.prop||'Text');
  const t=esc(el.id);
- dock.innerHTML=findPanelHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><button type="button" class="button find-open" data-findaction="toggle" data-target="'+t+'" aria-label="Find &amp; replace" aria-expanded="false">⌕</button><button type="button" class="button edit-history" data-undo="'+t+'" aria-label="Undo: laatste bewerking in dit veld">&lt;</button><button type="button" class="button edit-history" data-redo="'+t+'" aria-label="Redo: bewerking opnieuw uitvoeren">&gt;</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“”</button><button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">**</button><button type="button" class="button" data-dockcopy="'+t+'">copy</button></div>';
+ dock.innerHTML=findPanelHtml(el.id)+studioExtrasHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><div class="dock-core"><button type="button" class="button find-open" data-findaction="toggle" data-target="'+t+'" aria-label="Find &amp; replace" aria-expanded="false">⌕</button><button type="button" class="button edit-history" data-undo="'+t+'" aria-label="Undo: laatste bewerking in dit veld">&lt;</button><button type="button" class="button edit-history" data-redo="'+t+'" aria-label="Redo: bewerking opnieuw uitvoeren">&gt;</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“”</button><button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">**</button><button type="button" class="button" data-dockcopy="'+t+'">copy</button></div><button type="button" class="button" data-extra="toggle" data-target="'+t+'" aria-label="Extra tools" aria-expanded="false">•••</button></div>';
  const state=findStateFor(el),panel=dock.querySelector('.find-panel');
  panel.querySelector('[data-findterm]').value=state.term;
  panel.querySelector('[data-findreplacement]').value=state.replacement;
@@ -479,7 +577,7 @@ function studioShowMatch(el,m,dock){
 }
 function editReplace(el,start,end,newText){saveEditUndo(el);el.setRangeText(newText,start,end,'end');el.dispatchEvent(new Event('input',{bubbles:true}));refreshFindPanel(el);}
 function findCommand(el,action){if(!el)return;const panel=root.querySelector(`[data-findpanel="${el.id}"]`),state=findStateFor(el);if(!panel||!state)return;
- if(action==='toggle'){panel.hidden=!panel.hidden;panel.closest('.studio-writing-dock')?.toggleAttribute('data-search-open',!panel.hidden);root.querySelector(`[data-findaction="toggle"][data-target="${el.id}"]`)?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){const selected=el.value.slice(el.selectionStart||0,el.selectionEnd||0);if(selected&&selected.length<=100&&!selected.includes('\n')&&!state.term){state.term=selected;panel.querySelector('[data-findterm]').value=selected}refreshFindPanel(el);panel.querySelector('[data-findterm]')?.focus()}return}
+ if(action==='toggle'){if(panel.hidden)studioCloseExtras(panel.closest('.studio-writing-dock'));panel.hidden=!panel.hidden;panel.closest('.studio-writing-dock')?.toggleAttribute('data-search-open',!panel.hidden);root.querySelector(`[data-findaction="toggle"][data-target="${el.id}"]`)?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){const selected=el.value.slice(el.selectionStart||0,el.selectionEnd||0);if(selected&&selected.length<=100&&!selected.includes('\n')&&!state.term){state.term=selected;panel.querySelector('[data-findterm]').value=selected}refreshFindPanel(el);panel.querySelector('[data-findterm]')?.focus()}return}
  if(action==='close'){panel.hidden=true;panel.closest('.studio-writing-dock')?.removeAttribute('data-search-open');root.querySelector(`[data-findaction="toggle"][data-target="${el.id}"]`)?.setAttribute('aria-expanded','false');return}
  const found=findMatches(el.value,state.term,state.caseSensitive);
  if(!state.term){toast('Vul eerst een zoekterm in');panel.querySelector('[data-findterm]')?.focus();return}
@@ -533,9 +631,10 @@ if(d.create){const p=projectNew(d.create);projects.push(p);await txRun('projects
 if(d.action==='newidentity'){const p=identityNew();identities.push(p);await txRun('identities','put',p);await go('identity',p.id);toast('🪪 Passport aangemaakt');return}
 if(d.action==='save'){await saveCurrent();toast('💾 Opgeslagen');return}
 if(d.action==='rewrite'&&currentKind==='project'){if(!confirm('Nieuwe rewrite maken? Je originele creatie blijft bewaard.'))return;let p=clone(cur);p.id=uid();p.name=(cur.name||cur.title||'Untitled')+' — rewrite';p.status='Rewrite';p.createdAt=now();p.updatedAt=p.createdAt;p.sourceId=cur.id;p.revisions=[];p.dialogue=(p.dialogue||[]).map(b=>({...b,id:uid()}));projects.push(p);await txRun('projects','put',p);await go('editor',p.id);toast('🔄 Rewrite als apart project opgeslagen');return}
-if(d.action==='deleteproject'&&currentKind==='project'){if(!confirm('Dit hele project verwijderen? Dit is definitief; exporteer eerst een back-up.'))return;let id=cur.id;await txRun('projects','delete',id);projects=projects.filter(p=>p.id!==id);cur=null;currentKind='';await go('catalog');toast('Project verwijderd');return}
+if(d.action==='deleteproject'&&currentKind==='project'){if(!confirm('Concept ‘'+(cur.title||cur.name||'Untitled character')+'’ definitief verwijderen uit Studio?'))return;await flush();let id=cur.id;await txRun('projects','delete',id);projects=projects.filter(p=>p.id!==id);cur=null;currentKind='';await go('catalog');toast('Project verwijderd');return}
 if(d.action==='saveversion'){if(currentKind==='project')await createSnapshot();return}
 if(d.action==='addblock'){cur.dialogue.push({id:uid(),label:'',text:''});deferSave();const target=$('#dialogueList');if(target){let i=cur.dialogue.length-1;target.insertAdjacentHTML('beforeend',blockHtml(dialogueStats()[i]));refreshDialogue();target.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
+if(d.extra){await studioExtraCommand(document.getElementById(d.target),d,b);return}
 if(d.dockcopy){await copyText(document.getElementById(d.dockcopy)?.value||'');return}
 if(d.undo){editUndoRedo(document.getElementById(d.undo),'undo');return}
 if(d.redo){editUndoRedo(document.getElementById(d.redo),'redo');return}
