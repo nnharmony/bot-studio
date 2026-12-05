@@ -218,7 +218,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
       <label class="fieldlabel" for="studioPassword">password</label>
       <div class="studio-gate-row">
         <input type="password" id="studioPassword" name="password" autocomplete="current-password">
-        <button type="submit" id="studioUnlockButton" class="primary">unlock</button>
+        <button type="button" id="studioUnlockButton" class="primary">unlock</button>
       </div>
       <p class="studio-gate-status" id="studioGateStatus" role="status" aria-live="polite"></p>
       <button type="button" class="button" id="studioSessionRetry" hidden>Aanmelding opnieuw proberen</button>
@@ -572,6 +572,8 @@ window.addEventListener('beforeunload',e=>{if(saveTimer){e.preventDefault();e.re
     }
   }
   form.addEventListener('submit', e => { e.preventDefault(); unlock(field.value.trim()); });
+  button.addEventListener('click', e => { e.preventDefault(); unlock(field.value.trim()); });
+  field.addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();unlock(field.value.trim());} });
   function resume(retry=true) {
     const password=readSaved();
     if (password && shell.hidden) unlock(password,{saved:true,retry});
