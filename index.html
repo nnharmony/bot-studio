@@ -269,6 +269,39 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .image-ref{min-width:0;display:grid;align-content:start;gap:4px;padding:5px 0;font-size:12px}
 .image-ref img{width:52px;height:52px;object-fit:cover;border-radius:6px}
 .image-ref input{max-width:100%;font-size:11px}
+.image-hub-v2{gap:0}
+.image-hub-top{margin:0 0 11px}
+.image-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.image-hub-top>p{margin:0 0 9px}
+.image-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.image-mode-tabs button{font-size:13px;min-height:36px;padding:4px}
+.image-mode-tabs button[aria-pressed=true]{background:#66548a;border-color:#8777a3;color:#fff}
+.image-hub-v2 .ap-sheet,.image-hub-v2 .ap-output-section{margin:0 0 7px;padding:10px 11px;border-radius:11px;box-shadow:none;background:var(--panel)}
+.image-hub-v2 [hidden]{display:none!important}
+.image-draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.image-draft-grid .field{margin:0}
+.image-draft-grid :is(input,select){min-height:36px;padding:6px;max-width:100%;font-size:16px}
+.image-draft-links{display:flex;justify-content:space-between;margin-top:5px}
+.image-draft-links button{min-height:27px;border:0;padding:4px;font-size:11px}
+.image-hub-v2 .image-draft-bar .ap-identity-row{margin:6px 0 0;padding:5px}
+.image-hub-v2 .image-draft-bar .ap-id-photo{width:29px;height:29px}
+.image-hub-v2 .image-draft-bar .ap-id-text small{display:none}
+.image-hub-v2 .image-builder-section>summary,.image-hub-v2 .image-tools-fold>summary{cursor:pointer;font-size:13px;font-weight:650}
+.image-hub-v2 .image-builder-section[open]>summary{margin-bottom:5px}
+.image-hub-v2 .ap-grid{gap:4px 7px}
+.image-hub-v2 .image-builder-section .field{margin:3px 0}
+.image-hub-v2 .image-builder-section .hint{margin:0 0 6px}
+.image-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.image-core-field{min-width:0}
+.image-core-field select{width:100%;max-width:100%;padding:5px;font-size:16px}
+.image-core-field .fieldlabel{font-size:11px}
+.image-more-details{margin-top:7px}
+.image-more-details summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.image-tools-fold[open]>summary{margin-bottom:6px}
+.image-tools-fold>.ap-sheet{margin-bottom:4px;background:transparent}
+.image-passport-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.image-passport-actions button{font-size:11px;min-height:30px}
+.image-hub-v2 #apOutput{min-height:132px}
 .studio-collection-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .studio-collection-heading h2{margin:0}
 .studio-view-toggle{display:flex;gap:4px}
@@ -495,18 +528,41 @@ function imageReferenceHTML(){
  const refs=imageRefs(avatarWorkspace,avatarIdentity());
  return Object.entries(IMAGE_REFERENCE_ROLES).map(([k,label])=>`<label class="image-ref"><span>${label}</span>${refs[k]? `<img alt="" src="${esc(studioPortrait(refs[k])||'')}" loading="lazy">`:''}<input type="file" accept="image/*" data-image-ref="${k}"></label>`).join('');
 }
+const imageCoreOptions={
+ hairColor:['black','dark brown','brown','light brown','blond','dark blond','red','grey'],
+ eyeColor:['dark brown','brown','hazel','green','grey','blue','amber'],
+ build:['slim','lean','lean athletic','athletic','broad-shouldered','stocky']
+};
+function imagePortraitFieldValue(k,a,i){return imageDesign(a)[k]||i?.visualIdentity?.[k]||(k==='age'?i?.age:'')||'';}
+function imageCoreField(k,label,value){
+ const opts=imageCoreOptions[k],custom=!!value&&!opts.includes(value);
+ return `<div class="image-core-field" data-image-core="${k}"><label><span class="fieldlabel">${label}</span><select data-image-choice="${k}"><option value="">open laten</option>${opts.map(v=>`<option value="${v}"${v===value?' selected':''}>${v}</option>`).join('')}<option value="__custom__"${custom?' selected':''}>zelf invullen</option></select></label><div class="image-custom-field"${custom?'':' hidden'}>${imageBuilderField(k,'custom '+label,value,'identity')}</div></div>`;
+}
+function imagePassportActions(i){
+ const save=`<button type="button" class="button tiny" data-image-action="passport">${i?'save to passport':'save as passport'}</button>`;
+ if(!i)return save;
+ return save+`<button type="button" class="button tiny" data-image-carry="scene">use in scene</button><button type="button" class="button tiny" data-image-carry="casual">use in casual</button>`;
+}
 function imageBuilderHTML(){
  const a=avatarWorkspace,i=avatarIdentity(),v=imagePrefs(a),photo=v.photo||{};
  const use=a.useImageStyle!==false, data=imageStyle();
  const group=(title,desc,body,open=false)=>`<details class="ap-sheet image-builder-section"${open?' open':''}><summary>${title}</summary><p class="hint">${desc}</p>${body}</details>`;
- const identity=studioAvatarMode==='portrait'?group('character design','Uiterlijk dat je later kunt hergebruiken.',`${!i?imageBuilderField('passportName','character name',v.passportName):''}<div class="ap-grid">${IMAGE_ID_FIELDS.map(([k,l])=>imageBuilderField(k,l,imageDesign(a)[k]||i?.visualIdentity?.[k]||(k==='age'?i?.age:''),'identity')).join('')}</div><button type="button" class="button tiny" data-image-action="passport">${i?'save to passport':'save as passport'}</button>`,true):'';
+ const coreKeys=Object.keys(imageCoreOptions);
+ const field=([k,l])=>imageBuilderField(k,l,imagePortraitFieldValue(k,a,i),'identity');
+ const passportName=!i?(strImage(v.passportName)||strImage(a.name)):'';
+ const portraitFields=`${!i?imageBuilderField('passportName','character name',passportName):''}
+ <div class="image-core-grid">${IMAGE_ID_FIELDS.filter(([k])=>coreKeys.includes(k)).map(([k,l])=>imageCoreField(k,l,imagePortraitFieldValue(k,a,i))).join('')}</div>
+ <details class="image-more-details"><summary>meer uiterlijke details</summary><div class="ap-grid">${IMAGE_ID_FIELDS.filter(([k])=>!coreKeys.includes(k)).map(field).join('')}</div></details>
+ <div class="image-passport-actions">${imagePassportActions(i)}</div>`;
+ const identity=studioAvatarMode==='portrait'?group('character design','Leg het uiterlijk één keer vast in een passport.',portraitFields,true):'';
  const shot=group(studioAvatarMode==='portrait'?'presence':studioAvatarMode==='scene'?'story & setting':'snapshot & movement','Dit verandert alleen deze foto, niet je paspoort.',`<div class="ap-grid">${IMAGE_MODE_FIELDS[studioAvatarMode].map(([k,l])=>imageBuilderField(k,l,v[k])).join('')}</div>`,studioAvatarMode!=='portrait');
  const camera=group('photography','Los van uiterlijk en verhaal.',`<button type="button" class="button tiny" data-image-action="start">quick start · ${studioAvatarMode}</button><div class="ap-grid">${IMAGE_PHOTO.map(([k,l,opts])=>`<label class="field"><span class="fieldlabel">${l}</span><select data-image-field="${k}" data-image-part="photo"><option value="">automatic</option>${opts.map(x=>`<option value="${esc(x)}"${photo[k]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`).join('')}</div>`);
  const personality=group('character vibe','Tags geven suggesties. Alleen wat je aantikt komt in je prompt.',`<label class="field"><span class="fieldlabel">character for tag suggestions</span><select data-image-project="1"><option value="">linked character</option>${projects.map(p=>`<option value="${esc(p.id)}"${a.imageProjectId===p.id?' selected':''}>${esc(p.title||p.name||'Untitled character')}</option>`).join('')}</select></label>${imageBuilderField('tags','extra tags (comma separated)',v.tags)}<div class="ap-chips" id="imageVibes">${imageVibeHTML()}</div>`);
  const references=group('reference images','Lokaal als referentie bewaren. Voeg ze zelf toe bij je beeldgenerator.',`<div class="ap-grid" id="imageRefs">${imageReferenceHTML()}</div>`);
  const defaults=group('my personal style','Gedeeld tussen portrait, scene en casual. Zet het uit voor een afwijkende afbeelding.',`<label><input type="checkbox" data-image-defaults="1"${use?' checked':''}> use my defaults for this image</label><label class="field"><span class="fieldlabel">preferred</span><textarea id="imageStylePositive">${esc(data.positive)}</textarea></label><label class="field"><span class="fieldlabel">avoid by default</span><textarea id="imageStyleNegative">${esc(data.negative)}</textarea></label><button type="button" class="button tiny" data-image-action="style">save my style</button>`);
  const edit=group('edit an existing image','Verander één ding en behoud de rest van de afbeelding.',`<label><input type="checkbox" data-image-edit="1"${v.editMode?' checked':''}> edit prompt mode</label>${imageBuilderField('editChange','change only',v.editChange)}${imageBuilderField('editKeep','keep unchanged',v.editKeep)}`);
- return `<section class="ap-sheet image-builder-intro"><h2>${studioAvatarMode} builder</h2><p class="hint">${imageIsStructured(a)?'Uiterlijk, sfeer en camera blijven los van elkaar.':'Je oude prompt is ongewijzigd. Vul hieronder iets in of kies use builder om over te stappen.'}</p><button type="button" class="button tiny" data-image-action="toggle">${imageIsStructured(a)?'use classic prompt':'use builder'}</button></section>`+identity+shot+camera+personality+references+defaults+edit;
+ return identity+shot+camera+`<details class="ap-sheet image-tools-fold"><summary>meer opties</summary>${personality+references+defaults+edit}
+ <div class="image-builder-intro"><p class="hint">${imageIsStructured(a)?'De builder staat aan.':'Je oude prompt is ongewijzigd. Kies use builder om over te stappen.'}</p><button type="button" class="button tiny" data-image-action="toggle">${imageIsStructured(a)?'use classic prompt':'use builder'}</button></div></details>`;
 }
 function imageActivate(){
  avatarWorkspace.builder||={};avatarWorkspace.structuredImage=true;
@@ -515,6 +571,26 @@ function imageActivate(){
 }
 function imageUpdateVibes(){const x=$('#imageVibes');if(x)x.innerHTML=imageVibeHTML()}
 
+let imageSwitchBusy=false;
+async function imageSwitchMode(mode,passport=null){
+ if(!Object.prototype.hasOwnProperty.call(studioImageDraftIds,mode)||imageSwitchBusy)return;
+ if(viewName==='avatarhub'&&mode===studioAvatarMode&&!passport)return;
+ imageSwitchBusy=true;
+ try{
+  await flush();
+  const records=await all('avatarPrompts');
+  const next=records.find(x=>x.id===studioAvatarId(mode))||freshAvatarWorkspace(mode);
+  if(passport&&next.identityId&&next.identityId!==passport.id){
+   const old=identities.find(i=>i.id===next.identityId)?.name||'een ander passport';
+   if(!confirm(`In ${mode} is ${old} gekoppeld. Gebruik in plaats daarvan ${passport.name}? Je tekst en scene blijven staan.`))return;
+  }
+  if(passport){next.identityId=passport.id;next.structuredImage=true;}
+  if(viewName==='avatarhub'){studioAvatarMode=mode;avatarWorkspace=next;renderAvatarHub();scrollTo({top:0,behavior:'instant'});}
+  else{studioAvatarMode=mode;avatarWorkspace=next;await go('avatarhub');}
+  if(passport){avatarChanged();toast(passport.name+' gekoppeld');}
+ }catch(_){toast('Deze image-tab kon niet worden geopend.');}
+ finally{imageSwitchBusy=false;}
+}
 function avatarBuildPrompt(){if(!avatarWorkspace)return '';const a=avatarWorkspace;
  const i=avatarIdentity(),segments=[];if(imageIsStructured(a))return imageBuilderPrompt(a,i,studioAvatarMode);
  if(i){if(i.name?.trim())segments.push(i.name.trim());if(i.appearance?.trim())segments.push(i.appearance.trim());if(i.promptBase?.trim())segments.push(i.promptBase.trim())}
@@ -531,25 +607,26 @@ function avatarChipGroup(opt){return AVATAR_SECTIONS.find(group=>group.options.i
 function avatarChipHtml(s){let active=avatarWorkspace.selected.includes(s);return `<button type="button" class="ap-chip ${active?'chosen':''}" data-ap-chip="${esc(s)}" aria-pressed="${active}">${esc(s)}</button>`}
 function avatarPresetCard(p){return `<div class="ap-preset-item"><div class="ap-preset-title"><b>${esc(p.name||'Naamloze preset')}</b><small>${date(p.createdAt)}</small></div><div class="ap-preset-buttons"><button class="button tiny" data-ap-load="${esc(p.id)}">Use preset</button><button class="ghost tiny" data-ap-delete="${esc(p.id)}" aria-label="Verwijder preset ${esc(p.name)}">Delete</button></div></div>`}
 function renderAvatarHub(){viewName='avatarhub';bindHeaderBack('image hub','catalog');if(!avatarWorkspace)avatarWorkspace=freshAvatarWorkspace();let a=avatarWorkspace, linked=avatarIdentity();
- root.innerHTML=`<div class="ap-page"><div class="ap-intro"><p class="ap-kicker">creator studio <span>·</span> image lab</p><div class="ap-headerline"><div><h1>image hub<span class="ap-dot">.</span></h1><p class="ap-kicker" style="margin-top:5px">${esc(studioAvatarMode)}</p><p>Jouw ideeën. Jouw gezichten. Jouw prompts.</p></div><span class="ap-symbol" aria-hidden="true">✳</span></div></div>
- <div class="ap-nav"><span class="ap-nav-current">Prompt studio</span><button class="ghost tiny" data-nav="identities">Character passports ↗</button></div>
- <section class="ap-sheet" aria-label="Avatar prompt samenstellen">
-  <p class="ap-label">YOUR PROMPT</p><div class="field"><label class="fieldlabel" for="apName">Prompt name</label><input id="apName" data-ap-prop="name" type="text" value="${esc(a.name)}" placeholder="e.g. Kade · walking away"></div>
-  <div class="ap-grid"><div class="field"><label class="fieldlabel" for="apIdentity">Character identity</label><select id="apIdentity" data-ap-prop="identityId"><option value="">No identity · open</option>${identities.slice().sort((x,y)=>(x.name||'').localeCompare(y.name||'')).map(i=>`<option value="${esc(i.id)}" ${a.identityId===i.id?'selected':''}>${esc(i.name||'Unnamed passport')}</option>`).join('')}</select></div><div class="field"><label class="fieldlabel" for="apSlot">Avatar type</label><select id="apSlot" data-ap-prop="slot"><option value="main" ${a.slot==='main'?'selected':''}>Main</option><option value="spicy" ${a.slot==='spicy'?'selected':''}>Spicy</option><option value="reserve" ${a.slot==='reserve'?'selected':''}>Reserve</option><option value="alt" ${a.slot==='alt'?'selected':''}>Alternate</option></select></div></div>
-  <div id="apIdentityPreview" class="ap-identity-row">${avatarIdentityHtml()}</div>
+ root.innerHTML=`<div class="ap-page image-hub-v2"><div class="image-hub-top"><h1 class="image-sr-only">image hub</h1><p class="hint">Eén character, verschillende beelden.</p>
+ <div class="image-mode-tabs" role="group" aria-label="image modes">${Object.keys(studioImageDraftIds).map(mode=>`<button type="button" class="button" data-studio-avatar="${mode}" aria-pressed="${mode===studioAvatarMode}">${mode}</button>`).join('')}</div></div>
+ <section class="ap-sheet image-draft-bar" aria-label="current draft">
+ <div class="image-draft-grid"><label class="field"><span class="fieldlabel">prompt name</span><input id="apName" data-ap-prop="name" type="text" value="${esc(a.name)}" placeholder="e.g. Kade"></label>
+ <div class="field"><label class="fieldlabel" for="apIdentity">Character identity</label><select id="apIdentity" data-ap-prop="identityId"><option value="">no passport selected</option>${identities.slice().sort((x,y)=>(x.name||'').localeCompare(y.name||'')).map(i=>`<option value="${esc(i.id)}"${a.identityId===i.id?' selected':''}>${esc(i.name||'Unnamed passport')}</option>`).join('')}</select></div></div>
+ <div id="apIdentityPreview" class="ap-identity-row"${linked?'':' hidden'}>${avatarIdentityHtml()}</div>
+ <div class="image-draft-links"><button type="button" class="ghost tiny" data-nav="identities">character passports</button><button type="button" class="ghost tiny" data-image-action="jump">naar prompt ↓</button></div>
  </section>
  ${imageBuilderHTML()}
- <details class="ap-sheet image-builder-section"><summary>legacy prompt chips</summary>  <div class="ap-presets-head"><span class="ap-label" style="margin:0">QUICK STARTS</span><button class="ap-link" data-ap-action="clear">Clear selections</button></div>
+ <section class="ap-output-section"><div class="ap-output-head"><div><p class="ap-label">YOUR RESULT</p><h2>Generated prompt</h2></div><span class="ap-picked" id="apCharCount">${n(avatarOutput().length)} chars</span></div><p class="ap-helper" id="apManualNote">${a.manualPreview?'Handmatig bewerkt. Chipwijzigingen worden pas toegepast na Rebuild.':'Je kunt deze prompt ook direct aanpassen.'}</p><textarea id="apOutput" class="ap-output-text" data-ap-output="1" spellcheck="false" placeholder="Selecteer een paar tags hierboven om je prompt te bouwen…">${esc(avatarOutput())}</textarea><div class="ap-output-actions"><button class="primary" data-ap-action="copy">Copy prompt</button><button class="button" data-ap-action="rebuild">Rebuild</button><button class="button" data-ap-action="savepreset">Save as preset</button></div><p class="hint" style="margin:11px 0 0">Auto-save bewaart jouw huidige prompt op dit apparaat. Een preset is een extra, benoemde kopie.</p></section>
+ <section class="ap-sheet" id="imageNegativeSection"${imageIsStructured(a)?'':' hidden'}><label class="field"><span class="fieldlabel">negative prompt</span><textarea id="imageNegative" readonly>${esc(imageNegative(a))}</textarea></label><button type="button" class="button tiny" data-image-action="copy-negative">copy negative prompt</button></section>
+ <details class="ap-sheet image-builder-section"><summary>saved presets · ${avatarPresets.length}</summary><div id="apPresetList">${avatarPresets.length?avatarPresets.slice().sort((a,b)=>stamp(b).localeCompare(stamp(a))).map(avatarPresetCard).join(''):'<p class="hint" style="margin-bottom:0">Nog geen presets. Maak je eerste combinatie en tik op Save as preset.</p>'}</div></details>
+ <details class="ap-sheet image-builder-section"><summary>quick tools</summary><div class="ap-tools" id="apTools">${avatarToolsHtml()}</div><p class="hint" style="margin:10px 0 0">Je kunt de twee tools per character instellen in zijn Character Passport. Een algemene tool-bibliotheek volgt later.</p></details>
+ <details class="ap-sheet image-builder-section"><summary>legacy prompt chips</summary><div class="field"><label class="fieldlabel" for="apSlot">avatar type</label><select id="apSlot" data-ap-prop="slot">${['main','spicy','reserve','alt'].map(x=>`<option value="${x}"${a.slot===x?' selected':''}>${x}</option>`).join('')}</select></div>  <div class="ap-presets-head"><span class="ap-label" style="margin:0">QUICK STARTS</span><button class="ap-link" data-ap-action="clear">Clear selections</button></div>
   <div class="ap-quick">${QUICK_PROMPTS.map(q=>`<button class="ap-short" data-ap-quick="${esc(q.id)}">${esc(q.name)}</button>`).join('')}</div>
 <div class="ap-sections-top"><h2>Build your prompt</h2><span class="ap-picked" id="apPicked">${a.selected.length} selected</span></div>
  ${AVATAR_SECTIONS.map(g=>`<section class="ap-chip-section"><div class="ap-chip-header"><h3>${esc(g.label)}</h3><span>${g.multiple?'Multi-select':'Choose one'}</span></div><div class="ap-chips">${g.options.map(avatarChipHtml).join('')}</div></section>`).join('')}
  <section class="ap-chip-section"><div class="ap-chip-header"><h3>10  ·  My own tags</h3><span>Add anything</span></div><div class="ap-chips" id="apCustomChips">${avatarCustomChips.map(c=>`<span class="ap-custom-wrap">${avatarChipHtml(c)}<button class="ap-custom-remove" data-ap-removechip="${esc(c)}" aria-label="Verwijder custom tag ${esc(c)}">×</button></span>`).join('')||'<span class="hint">Nog geen eigen tags.</span>'}</div><div class="ap-custom-add"><input type="text" id="apCustomNew" maxlength="80" placeholder="e.g. slightly tilted horizon" aria-label="Nieuwe eigen prompt tag"><button class="button" data-ap-action="addchip">+ Add tag</button></div></section>
  </details>
- <section class="ap-sheet"><p class="ap-label">FINISHING DETAILS</p><div class="field"><label class="fieldlabel" for="apScene">Scene / action</label><textarea id="apScene" class="ap-mini-area" data-ap-prop="scene" placeholder="What is he doing? Where is he?">${esc(a.scene)}</textarea></div><div class="field"><label class="fieldlabel" for="apExtra">Extra details</label><textarea id="apExtra" class="ap-mini-area" data-ap-prop="extra" placeholder="Your own additions…">${esc(a.extra)}</textarea></div><div class="field" style="margin-bottom:0"><label class="fieldlabel" for="apAvoid">Avoid / negative notes</label><textarea id="apAvoid" class="ap-mini-area" data-ap-prop="avoid" placeholder="e.g. no plastic skin, no exaggerated jawline">${esc(a.avoid)}</textarea></div></section>
- <section class="ap-output-section"><div class="ap-output-head"><div><p class="ap-label">YOUR RESULT</p><h2>Generated prompt</h2></div><span class="ap-picked" id="apCharCount">${n(avatarOutput().length)} chars</span></div><p class="ap-helper" id="apManualNote">${a.manualPreview?'Handmatig bewerkt. Chipwijzigingen worden pas toegepast na Rebuild.':'Je kunt deze prompt ook direct aanpassen.'}</p><textarea id="apOutput" class="ap-output-text" data-ap-output="1" spellcheck="false" placeholder="Selecteer een paar tags hierboven om je prompt te bouwen…">${esc(avatarOutput())}</textarea><div class="ap-output-actions"><button class="primary" data-ap-action="copy">Copy prompt</button><button class="button" data-ap-action="rebuild">Rebuild</button><button class="button" data-ap-action="savepreset">Save as preset</button></div><p class="hint" style="margin:11px 0 0">Auto-save bewaart jouw huidige prompt op dit apparaat. Een preset is een extra, benoemde kopie.</p></section>
- <section class="ap-sheet" id="imageNegativeSection"${imageIsStructured(a)?'':' hidden'}><label class="field"><span class="fieldlabel">negative prompt</span><textarea id="imageNegative" readonly>${esc(imageNegative(a))}</textarea></label><button type="button" class="button tiny" data-image-action="copy-negative">copy negative prompt</button></section>
- <section class="ap-sheet"><div class="ap-section-title"><div><p class="ap-label">MY COLLECTION</p><h2>Saved presets</h2></div><span class="ap-picked">${avatarPresets.length}</span></div><div id="apPresetList">${avatarPresets.length?avatarPresets.slice().sort((a,b)=>stamp(b).localeCompare(stamp(a))).map(avatarPresetCard).join(''):'<p class="hint" style="margin-bottom:0">Nog geen presets. Maak je eerste combinatie en tik op Save as preset.</p>'}</div></section>
- <section class="ap-sheet"><div class="ap-section-title"><div><p class="ap-label">YOUR WORKFLOW</p><h2>Quick tools</h2></div></div><div class="ap-tools" id="apTools">${avatarToolsHtml()}</div><p class="hint" style="margin:10px 0 0">Je kunt de twee tools per character instellen in zijn Character Passport. Een algemene tool-bibliotheek volgt later.</p></section>
+ <details class="ap-sheet image-builder-section"><summary>extra notes</summary><p class="ap-label">FINISHING DETAILS</p><div class="field"><label class="fieldlabel" for="apScene">Scene / action</label><textarea id="apScene" class="ap-mini-area" data-ap-prop="scene" placeholder="What is he doing? Where is he?">${esc(a.scene)}</textarea></div><div class="field"><label class="fieldlabel" for="apExtra">Extra details</label><textarea id="apExtra" class="ap-mini-area" data-ap-prop="extra" placeholder="Your own additions…">${esc(a.extra)}</textarea></div><div class="field" style="margin-bottom:0"><label class="fieldlabel" for="apAvoid">Avoid / negative notes</label><textarea id="apAvoid" class="ap-mini-area" data-ap-prop="avoid" placeholder="e.g. no plastic skin, no exaggerated jawline">${esc(a.avoid)}</textarea></div></details>
  </div>`;setFlag('✓ opgeslagen',true)
 }
 function avatarIdentityHtml(){const i=avatarIdentity();return i?`<div class="ap-id-photo">${i.avatars?.main?`<img src="${i.avatars.main}" alt="Face reference voor ${esc(i.name||'identity')}">`:'<span aria-hidden="true">◯</span>'}</div><div class="ap-id-text"><b>${esc(i.name||'Unnamed identity')}</b><small>${esc(i.appearance?.trim()||'No fixed face description yet')}</small></div><button class="ghost tiny" data-ap-action="passport">Open ↗</button>`:`<div class="ap-id-empty"><span>◯</span><div><b>No face reference selected</b><small>Gebruik een bestaand paspoort, of ontwerp een losse avatar.</small></div></div>`}
@@ -567,7 +644,7 @@ function all(store){return new Promise((resolve,reject)=>{const r=db.transaction
 function setFlag(s,ok=false){const el=$('#saveflag');el.textContent=s;el.classList.toggle('saved',ok)}
 function toast(s){const box=$('#toast');box.textContent=s;box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,3200)}
 function deferSave(){setFlag('● bezig…');clearTimeout(saveTimer);saveTimer=setTimeout(saveCurrent,570)}
-function saveCurrent(){clearTimeout(saveTimer);if(viewName==='avatarhub'&&avatarWorkspace){avatarWorkspace.updatedAt=now();const snapshot=clone(avatarWorkspace);writing=writing.catch(()=>{}).then(()=>txRun('avatarPrompts','put',snapshot));return writing.then(()=>setFlag('✓ opgeslagen',true)).catch(e=>{setFlag('⚠ opslagfout');toast('Prompt kon niet worden opgeslagen: '+e.message)})}if(!cur)return Promise.resolve();cur.updatedAt=now();const snapshot=clone(cur),store=currentKind==='project'?'projects':'identities';writing=writing.catch(()=>{}).then(()=>txRun(store,'put',snapshot));return writing.then(()=>{setFlag('✓ opgeslagen',true);if(store==='projects'){let ix=projects.findIndex(x=>x.id===snapshot.id);if(ix>=0)projects[ix]=snapshot;else projects.push(snapshot)}else{let ix=identities.findIndex(x=>x.id===snapshot.id);if(ix>=0)identities[ix]=snapshot;else identities.push(snapshot)}}).catch(e=>{setFlag('⚠ opslagfout');toast('Opslaan mislukt: '+e.message)})}
+function saveCurrent(){clearTimeout(saveTimer);saveTimer=0;if(viewName==='avatarhub'&&avatarWorkspace){avatarWorkspace.updatedAt=now();const snapshot=clone(avatarWorkspace);writing=writing.catch(()=>{}).then(()=>txRun('avatarPrompts','put',snapshot));return writing.then(()=>setFlag('✓ opgeslagen',true)).catch(e=>{setFlag('⚠ opslagfout');toast('Prompt kon niet worden opgeslagen: '+e.message)})}if(!cur)return Promise.resolve();cur.updatedAt=now();const snapshot=clone(cur),store=currentKind==='project'?'projects':'identities';writing=writing.catch(()=>{}).then(()=>txRun(store,'put',snapshot));return writing.then(()=>{setFlag('✓ opgeslagen',true);if(store==='projects'){let ix=projects.findIndex(x=>x.id===snapshot.id);if(ix>=0)projects[ix]=snapshot;else projects.push(snapshot)}else{let ix=identities.findIndex(x=>x.id===snapshot.id);if(ix>=0)identities[ix]=snapshot;else identities.push(snapshot)}}).catch(e=>{setFlag('⚠ opslagfout');toast('Opslaan mislukt: '+e.message)})}
 async function flush(){if(saveTimer){clearTimeout(saveTimer);await saveCurrent()}else await writing.catch(()=>{})}
 const studioProfileKey='studio-profile-shortcuts:v1';
 const studioHistory=[];
@@ -883,6 +960,7 @@ if(d.imageVibe&&avatarWorkspace){
 if(d.imageAction&&avatarWorkspace){
  const action=d.imageAction,a=avatarWorkspace;
  if(action==='toggle'){a.structuredImage=!imageIsStructured(a);avatarChanged();renderAvatarHub();return;}
+ if(action==='jump'){$('#apOutput')?.scrollIntoView({block:'center'});return;}
  if(action==='copy-negative'){const value=imageNegative(a);if(value)await copyText(value);return;}
  if(action==='start'){
   imageActivate();a.builder.photo={...(a.builder.photo||{}),...IMAGE_STARTS[studioAvatarMode]};avatarChanged();
@@ -894,7 +972,7 @@ if(d.imageAction&&avatarWorkspace){
   catch(_){toast('Stijl kon niet worden opgeslagen.')}return;
  }
  if(action==='passport'){
-  imageActivate();const current=avatarIdentity(),name=strImage(a.builder.passportName);
+  imageActivate();const current=avatarIdentity(),name=strImage(a.builder.passportName)||strImage(a.name);
   if(!current&&!name){toast('Vul eerst de character name in.');root.querySelector('[data-image-field=passportName]')?.focus();return;}
   const next=current?clone(current):{...identityNew(),name};
   next.visualIdentity={...next.visualIdentity,...Object.fromEntries(Object.entries(imageDesign(a)).filter(([,v])=>strImage(v)))};
@@ -929,11 +1007,11 @@ if(d.studioCollection){
  updateCatalogList();return
 }
 if(d.studioDone){try{await studioSaveWork(d.studioDone,null)}catch(_){toast('Update kon niet worden afgevinkt.')}return}
+if(d.imageCarry&&viewName==='avatarhub'){
+ const i=avatarIdentity();if(i)await imageSwitchMode(d.imageCarry,i);return;
+}
 if(d.studioAvatar&&Object.prototype.hasOwnProperty.call(studioImageDraftIds,d.studioAvatar)){
- await flush();studioAvatarMode=d.studioAvatar;
- const records=await all('avatarPrompts');
- avatarWorkspace=records.find(x=>x.id===studioAvatarId())||freshAvatarWorkspace();
- await go('avatarhub');return
+ await imageSwitchMode(d.studioAvatar);return;
 }
 if(d.nav){await go(d.nav);return}if(d.openProject){await go('editor',d.openProject);return}if(d.openIdentity){await go('identity',d.openIdentity);return}if(d.tab){await flush();activeTab=d.tab;renderEditor();return}
 if(d.create){const p=projectNew(d.create);projects.push(p);await txRun('projects','put',p);await go('editor',p.id);toast('💟 Nieuwe draft opgeslagen');return}
@@ -976,7 +1054,12 @@ if(d.imageField&&avatarWorkspace&&d.imagePart!=='photo'){
  else v[key]=t.value;
  if(key==='tags')imageUpdateVibes();avatarChanged();return;
 }
-if(d.apProp){if(!avatarWorkspace)return;avatarWorkspace[d.apProp]=t.value;avatarChanged();if(d.apProp==='identityId'){const info=$('#apIdentityPreview');if(info)info.innerHTML=avatarIdentityHtml();const tools=$('#apTools');if(tools)tools.innerHTML=avatarToolsHtml();const refs=$('#imageRefs');if(refs)refs.innerHTML=imageReferenceHTML();const i=avatarIdentity(),design=imageDesign(avatarWorkspace);root.querySelectorAll('[data-image-part=identity]').forEach(x=>{x.value=design[x.dataset.imageField]||i?.visualIdentity?.[x.dataset.imageField]||(x.dataset.imageField==='age'?i?.age:'')||''});const save=root.querySelector('[data-image-action=passport]');if(save){save.textContent=i?'save to passport':'save as passport';let field=root.querySelector('[data-image-field=passportName]');if(!i&&!field){save.insertAdjacentHTML('beforebegin',imageBuilderField('passportName','character name',avatarWorkspace.builder?.passportName));}else if(i&&field)field.closest('label').remove();}imageUpdateVibes()}return}
+if(d.apProp){if(!avatarWorkspace)return;avatarWorkspace[d.apProp]=t.value;avatarChanged();if(d.apProp==='identityId'){const info=$('#apIdentityPreview');if(info)info.innerHTML=avatarIdentityHtml();const tools=$('#apTools');if(tools)tools.innerHTML=avatarToolsHtml();const refs=$('#imageRefs');if(refs)refs.innerHTML=imageReferenceHTML();const i=avatarIdentity();if(info)info.hidden=!i;
+ const core=root.querySelector('.image-core-grid');
+ if(core)core.innerHTML=IMAGE_ID_FIELDS.filter(([k])=>Object.prototype.hasOwnProperty.call(imageCoreOptions,k)).map(([k,l])=>imageCoreField(k,l,imagePortraitFieldValue(k,avatarWorkspace,i))).join('');
+ root.querySelectorAll('.image-more-details [data-image-part=identity]').forEach(x=>{x.value=imagePortraitFieldValue(x.dataset.imageField,avatarWorkspace,i);});
+ const actions=root.querySelector('.image-passport-actions');if(actions){actions.innerHTML=imagePassportActions(i);const field=root.querySelector('[data-image-field=passportName]');if(!i&&!field){core.insertAdjacentHTML('beforebegin',imageBuilderField('passportName','character name',avatarWorkspace.builder?.passportName||avatarWorkspace.name));}else if(i&&field)field.closest('label').remove();}
+ imageUpdateVibes()}return}
 if(d.apOutput){avatarWorkspace.editedPrompt=t.value;avatarWorkspace.manualPreview=true;avatarChanged();return}
 if(d.themeindex!==undefined){cur.themeFields[Number(d.themeindex)][d.themekey]=t.value;deferSave();return}if(d.prop){updateCur(d.prop,t.value);if(d.prop==='appearance'||d.prop==='promptBase'){let o=$('#promptoutput');if(o)o.textContent=buildPrompt()||'Voeg appearance, base prompt of chips toe.'}if(d.prop==='name'){const h=root.querySelector('.edtitle h1');if(h)h.textContent=t.value||'Untitled character'}refreshCounts();return}
 if(d.limit){cur.limits[d.limit]=Math.max(0,Math.min(1000000,Number(t.value)||0));deferSave();refreshCounts();return}
@@ -988,6 +1071,13 @@ if(d.relation){cur.relations[d.relation]=cur.relations[d.relation]||{};cur.relat
 root.addEventListener('beforeinput',beforeEditorInput);
 root.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.findterm||d.findreplacement){const el=document.getElementById(d.findterm||d.findreplacement);const state=findStateFor(el);if(!state)return;if(d.findterm){state.term=t.value;state.index=-1}else state.replacement=t.value;refreshFindPanel(el);return}if(historyKey(t)){afterEditorInput(t,e);refreshFindPanel(t)}});
 root.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+if(avatarWorkspace&&viewName==='avatarhub'&&d.imageChoice){
+ const box=t.closest('[data-image-core]'),extra=box.querySelector('.image-custom-field'),input=extra.querySelector('input');
+ const custom=t.value==='__custom__';extra.hidden=!custom;
+ if(custom){input.focus();return;}
+ imageActivate();const v=avatarWorkspace.builder,scope=avatarWorkspace.identityId||'draft';
+ v.designs||={};v.designs[scope]||={};v.designs[scope][d.imageChoice]=t.value;input.value=t.value;avatarChanged();return;
+}
 if(avatarWorkspace&&viewName==='avatarhub'&&(d.imageField&&d.imagePart==='photo'||d.imageProject||d.imageDefaults||d.imageEdit||d.imageRef)){
  const a=avatarWorkspace;imageActivate();const v=a.builder;
  if(d.imageField){v.photo||={};v.photo[d.imageField]=t.value;}
