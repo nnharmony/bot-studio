@@ -496,7 +496,7 @@ function imageBox(src,icon='👤'){return src?`<img src="${src}" alt="Character 
 function card(p,type){const src=type==='project'?avatarFor(p):p.avatars?.main;const name=type==='project'?(p.name||p.title||'Untitled character'):(p.name||'Unnamed identity');const summary=type==='project'?`${esc(p.type)} · ${date(stamp(p))}`:`Passport · ${date(stamp(p))}`;return `<button class="card" data-open-${type}="${esc(p.id)}"><div class="cardimage">${imageBox(src)}<span class="pill" style="position:absolute;top:8px;left:8px;background:#211e26d9">${type==='project'?esc(p.status):'🪪 Identity'}</span></div><div class="cardbody"><div class="cardtitle">${esc(name)}</div><div class="cardmeta"><span>${summary}</span><span>↗</span></div></div></button>`}
 function watchMore(){if(moreObserver){moreObserver.disconnect();moreObserver=null}const button=$('#moreCards');if(!button||!('IntersectionObserver' in window))return;moreObserver=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){moreObserver.disconnect();button.click()}},{rootMargin:'300px 0px'});moreObserver.observe(button)}
 const studioCollectionModes=['created','idea','update'];
-const studioWorkKinds=['avatar','basic','full'];
+const studioWorkKinds=['avatar','basic','full','shadow ban'];
 const studioHomeKey='studio-home-selection:v1';
 const studioViewKey='studio-collection-view:v1';
 let studioHomeMode='created',studioCollectionView='list';
