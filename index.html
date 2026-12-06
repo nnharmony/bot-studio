@@ -720,13 +720,13 @@ function avatarFor(p){return p.avatars?.main||p.identityIds?.map(id=>identities.
 function imageBox(src,icon='👤'){return src?`<img src="${src}" alt="Character avatar" loading="lazy">`:`<span class="placeholder" aria-hidden="true">${icon}</span>`}
 function card(p,type){const src=type==='project'?avatarFor(p):p.avatars?.main;const name=type==='project'?(p.name||p.title||'Untitled character'):(p.name||'Unnamed identity');const summary=type==='project'?`${esc(p.type)} · ${date(stamp(p))}`:`Passport · ${date(stamp(p))}`;return `<button class="card" data-open-${type}="${esc(p.id)}"><div class="cardimage">${imageBox(src)}<span class="pill" style="position:absolute;top:8px;left:8px;background:#211e26d9">${type==='project'?esc(p.status):'🪪 Identity'}</span></div><div class="cardbody"><div class="cardtitle">${esc(name)}</div><div class="cardmeta"><span>${summary}</span><span>↗</span></div></div></button>`}
 function watchMore(){if(moreObserver){moreObserver.disconnect();moreObserver=null}const button=$('#moreCards');if(!button||!('IntersectionObserver' in window))return;moreObserver=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){moreObserver.disconnect();button.click()}},{rootMargin:'300px 0px'});moreObserver.observe(button)}
-const studioCollectionModes=['created','idea','update'];
+const studioCollectionModes=['new','created','all'];
 const studioWorkKinds=['avatar','basic','full','shadow ban'];
 const studioHomeKey='studio-home-selection:v1';
 const studioViewKey='studio-collection-view:v1';
 let studioHomeMode='created',studioCollectionView='list';
 try{if(localStorage.getItem(studioViewKey)==='thumbs')studioCollectionView='thumbs'}catch(_){}
-try{const v=localStorage.getItem(studioHomeKey);if(studioCollectionModes.includes(v))studioHomeMode=v}catch(_){}
+try{const saved=localStorage.getItem(studioHomeKey), v=saved==='idea'?'new':saved==='update'?'all':saved;if(studioCollectionModes.includes(v))studioHomeMode=v}catch(_){}
 function studioCreated(p){return ['Created','Fixed'].includes(p.status)}
 function studioWorkLabel(kind){return kind==='avatar'?'image':kind}
 function studioWorkKind(p){return studioWorkKinds.includes(p.studioUpdate?.kind)?p.studioUpdate.kind:''}
@@ -734,8 +734,7 @@ function studioHomeProjects(mode,source=projects,term=search){
  const needle=term.trim().toLowerCase();
  return source.filter(p=>{
    if(mode==='created'&&!studioCreated(p))return false;
-   if(mode==='idea'&&(studioCreated(p)||p.status==='Archived'))return false;
-   if(mode==='update'&&!studioWorkKind(p))return false;
+   if(mode==='new'&&(studioCreated(p)||p.status==='Archived'))return false;
    if(mode==='archive'&&p.status!=='Archived')return false;
    return !needle||[p.name,p.title,p.tags,p.categories,p.studioUpdate?.note].some(x=>String(x||'').toLowerCase().includes(needle));
  }).sort((a,b)=>String(stamp(b)).localeCompare(String(stamp(a))));
@@ -745,13 +744,13 @@ function studioWorkForm(p){
  return '<form class="studio-update-form" data-studio-work="'+esc(p.id)+'"><select name="kind" aria-label="update type">'+studioWorkKinds.map(k=>'<option value="'+k+'" '+(kind===k?'selected':'')+'>'+studioWorkLabel(k)+'</option>').join('')+'</select><input name="note" type="text" maxlength="160" aria-label="update note" placeholder="korte notitie (optioneel)" value="'+esc(p.studioUpdate?.note||'')+'"><div class="row"><button type="submit" class="button tiny">bewaar</button>'+(kind?'<button type="button" class="ghost tiny" data-studio-done="'+esc(p.id)+'">klaar ✓</button>':'')+'</div></form>';
 }
 function studioHomeList(rows,mode){
- const status=mode==='update'?'geen updates op je lijst':mode==='idea'?'geen ideeën of drafts gevonden':mode==='archive'?'geen gearchiveerde characters gevonden':'geen gemaakte characters gevonden';
+ const status=mode==='all'?'geen characters gevonden':mode==='new'?'geen ideeën of drafts gevonden':mode==='archive'?'geen gearchiveerde characters gevonden':'geen gemaakte characters gevonden';
  if(!rows.length)return '<p class="hint" style="margin:10px 0 0">'+status+'</p>';
  return '<ul class="studio-home-list'+(mode!=='archive'&&studioCollectionView==='thumbs'?' studio-home-thumbs':'')+'">'+rows.map(p=>{
    const id=esc(p.id), title=p.title||p.name||'Untitled character', src=avatarFor(p), type=String(p.type||'regular').toLowerCase(), k=studioWorkKind(p), canMark=studioCreated(p)||!!k;
    const thumb=src?'<img loading="lazy" decoding="async" alt="" src="'+esc(src)+'">':esc(title.slice(0,1));
    const description=(mode==='update'&&k?'<span class="studio-update-label">'+esc(studioWorkLabel(k))+(p.studioUpdate?.note?' · '+esc(p.studioUpdate.note):'')+'</span>':'');
-   return '<li class="studio-home-item"><div class="studio-home-itemline"><button class="studio-home-open" type="button" data-open-project="'+id+'"><span class="studio-home-thumb" aria-hidden="true">'+thumb+'</span><span><strong>'+esc(title)+'</strong><small>'+esc(type)+(mode==='idea'?' · '+esc(String(p.status||'idea').toLowerCase()):'')+'</small>'+description+'</span></button>'+
+   return '<li class="studio-home-item"><div class="studio-home-itemline"><button class="studio-home-open" type="button" data-open-project="'+id+'"><span class="studio-home-thumb" aria-hidden="true">'+thumb+'</span><span><strong>'+esc(title)+'</strong><small>'+esc(type)+(mode==='new'?' · '+esc(String(p.status||'idea').toLowerCase()):'')+'</small>'+description+'</span></button>'+
    (canMark?'<details class="studio-update-disclosure"><summary>'+esc(mode==='update'?'bewerk':studioWorkLabel(k)||'mark for update')+'</summary>'+studioWorkForm(p)+'</details>':'')+
    (mode==='update'?'<button type="button" class="ghost tiny" data-studio-done="'+id+'" aria-label="markeer update als klaar">✓</button>':'')+'</div></li>';
  }).join('')+'</ul>';
