@@ -735,12 +735,14 @@ function syncChars(){
  if(lines.length>1&&d().together.trim())lines.push('Together: '+d().together.trim());
  const block=lines.join('\n');updatePiece(d().castBlock,block);d().castBlock=block;persist();
 }
-function applyOption(key,value,local,multiple){
+function selectedOptions(value){return Array.isArray(value)?value:typeof value==='string'&&value?[value]:[]}
+function applyOption(key,value,local){
  const c=local?active():null, target=c?c.traits:local?d().traits:d().values;
- if(multiple){const a=target[key]||[];target[key]=a.includes(value)?a.filter(x=>x!==value):[...a,value]}
- else target[key]=target[key]===value?'':value;
+ const a=selectedOptions(target[key]);
+ const next=a.includes(value)?a.filter(x=>x!==value):[...a,value];
+ target[key]=next;
  if(c){if(c.saved)syncChars();else persist()}
- else{const v=target[key];updateLine(key,v?.length?key+': '+(Array.isArray(v)?v.join(', '):v==='¾ view'?'three-quarter view':v):'')}
+ else updateLine(key,next.length?key+': '+next.map(v=>v==='¾ view'?'three-quarter view':v).join(', '):'');
 }
 const overflowLayouts=new Set();
 let overflowScheduled=false;
@@ -836,7 +838,7 @@ function toggleGroup(host,main,extra,key,quick,factory,initial=false){
  refreshOverflow();
 }
 function drawField(host,definition,local){
- const [key,choices,extra=[],multiple]=definition,row=make('div','field'), title=make('h3','',({composition:'pov',atmosphere:'mood',accessories:'looks',archetype:'type'})[key]||key), cell=make('div','option-stack');
+ const [key,choices,extra=[]]=definition,row=make('div','field'), title=make('h3','',({composition:'pov',atmosphere:'mood',accessories:'looks',archetype:'type'})[key]||key), cell=make('div','option-stack');
  title.id='title-'+key.replaceAll(/[^a-z0-9]+/g,'-');row.append(title,cell);cell.setAttribute('role','group');cell.setAttribute('aria-labelledby',title.id);
  const current=()=>((local?(active()?.traits??d().traits):d().values)[key]);
  if(!choices){
@@ -844,9 +846,9 @@ function drawField(host,definition,local){
   input.addEventListener('change',()=>{d().values[key]=input.value.trim();updateLine(key,d().values[key]?key+': '+d().values[key]:'')});cell.append(input);
  }else{
   const pressed=[], quick=make('div','wrap quick-options');cell.append(quick);
-  const makeChoice=v=>{const b=button(v,()=>{applyOption(key,v,local,multiple);sync()});pressed.push([v,b]);return b};
-  const sync=()=>{for(const [v,b] of pressed)press(b,multiple?(current()||[]).includes(v):current()===v)};
-  toggleGroup(cell,quick,extra,key,choices,makeChoice,extra.includes(current())||(Array.isArray(current())&&current().some(v=>extra.includes(v))));
+  const makeChoice=v=>{const b=button(v,()=>{applyOption(key,v,local);sync()});pressed.push([v,b]);return b};
+  const sync=()=>{for(const [v,b] of pressed)press(b,selectedOptions(current()).includes(v))};
+  toggleGroup(cell,quick,extra,key,choices,makeChoice,selectedOptions(current()).some(v=>extra.includes(v)));
   sync();
  }
  if(key==='story'){
