@@ -674,7 +674,9 @@ function mountImageCreator(host){
  imageCreatorObserver?.disconnect();
  const surface=host.attachShadow({mode:'open'});
  surface.innerHTML=IMAGE_CREATOR_UI+`<style>
-.appearance-launch{display:flex;align-items:center;margin:5px 0 7px}
+.appearance-launch{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:5px 0 7px}
+.appearance-summary{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
+.appearance-summary span{font-size:.72rem;line-height:1.2;padding:4px 7px;border-radius:6px;background:var(--selected);color:var(--text);border:1px solid var(--line);overflow-wrap:anywhere}
 .appearance-picker .appearance-section{display:grid;gap:7px;padding:8px 0;border-top:1px solid var(--line)}
 .appearance-picker .appearance-section h3{margin:0;color:var(--text);font-size:.92rem}
 .appearance-picker .appearance-row{display:flex;flex-wrap:wrap;gap:4px}
@@ -970,7 +972,15 @@ function appearanceDetails(c){
   ...read('skin').map(x=>phrases[x]||x)].filter(Boolean);
 }
 function characterAppearanceMenu(c){
- const launch=make('div','appearance-launch');
+ const launch=make('div','appearance-launch'), summary=make('div','appearance-summary');
+ summary.setAttribute('role','group');summary.setAttribute('aria-label','selected appearance tags');
+ function drawSummary(){
+  const nodes=appearanceSections.flatMap(([section,rows])=>rows.flatMap(([key,label,options])=>{
+   const values=selectedOptions(c.appearanceChoices?.[key]);
+   return options.filter(tag=>values.includes(tag)).map(tag=>{const chip=make('span','',tag);chip.title=section+(label?' '+label:'')+': '+tag;return chip});
+  }));
+  summary.replaceChildren(...nodes);summary.hidden=!nodes.length;
+ }
  const dialog=make('dialog','subject-tag-picker appearance-picker'),h=make('h3','','appearance'),head=make('div','row subject-tag-head');
  h.id='appearance-title-'+c.id;dialog.setAttribute('aria-labelledby',h.id);
  const close=button('done',()=>dialog.close(),'ghost');close.setAttribute('autofocus','');
@@ -997,7 +1007,7 @@ function characterAppearanceMenu(c){
      c.appearanceChoices??={};
      const next=a.includes(tag)?a.filter(x=>x!==tag):single?[tag]:[...a,tag];
      if(next.length)c.appearanceChoices[key]=next;else delete c.appearanceChoices[key];
-     sync();if(c.saved)syncChars();else persist();
+     sync();drawSummary();if(c.saved)syncChars();else persist();
     });
     controls.push([tag,b]);tags.append(b);
    }
@@ -1008,7 +1018,7 @@ function characterAppearanceMenu(c){
  dialog.append(menu);
  const openButton=button('+ appearance',()=>dialog.showModal(),'ghost');openButton.setAttribute('aria-haspopup','dialog');
  dialog.addEventListener('close',()=>openButton.focus({preventScroll:true}));
- launch.append(openButton,dialog);return launch;
+ launch.append(openButton,summary,dialog);drawSummary();return launch;
 }
 function drawSubject(){
  const host=$('#subjectList');host.replaceChildren();$('#addChar').hidden=mode==='portrait'&&d().cast.length>0;
