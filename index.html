@@ -976,6 +976,12 @@ function characterAppearanceMenu(c){
  const close=button('done',()=>dialog.close(),'ghost');close.setAttribute('autofocus','');
  head.append(h,close);dialog.append(head);
  const menu=make('div','subject-tag-results');
+ if(c.linked&&c.look) menu.append(make('p','identity',c.look));
+ else{
+  const look=make('input');look.type='text';look.placeholder='appearance';look.setAttribute('aria-label','appearance');look.value=c.look;
+  look.addEventListener('input',()=>{c.look=look.value;persist()});
+  menu.append(look);
+ }
  for(const [section,rows] of appearanceSections){
   const box=make('section','appearance-section'), title=make('h3','',section);box.append(title);
   for(const [key,label,options,single=false] of rows){
@@ -1011,17 +1017,13 @@ function drawSubject(){
   const card=make('details','char-card'), title=make('summary','',c.name||'character '+(index+1));card.id='char-'+c.id;card.open=c.id===d().open;
   title.addEventListener('click',e=>{e.preventDefault();d().active=c.id;d().open=card.open?null:c.id;drawSubject();drawFields();persist();$('#char-'+c.id+' summary')?.focus({preventScroll:true})});
   card.append(title);
-  if(c.linked&&c.look)card.append(make('p','identity',c.look));
-  else{
-   const group=make('div','char-fields');
-   for(const [key,label] of [['name','name'],['look','appearance']]){
-    const input=make('input');input.type='text';input.placeholder=label;input.setAttribute('aria-label',label);input.value=c[key];
-    input.addEventListener('input',()=>{c[key]=input.value;title.textContent=c.name||'character '+(index+1);persist()});group.append(input)
-   }
-   card.append(group);
+  if(!c.linked||!c.look){
+   const group=make('div','char-fields'),input=make('input');
+   input.type='text';input.placeholder='name';input.setAttribute('aria-label','name');input.value=c.name;
+   input.addEventListener('input',()=>{c.name=input.value;title.textContent=c.name||'character '+(index+1);persist()});
+   group.append(input);card.append(group);
   }
-  card.append(characterAppearanceMenu(c));
-   const ref=make('div','reference'), source=samples.find(x=>x.key===c.sourceKey);const src=studioPortrait(c.ref)||(c.hideSourceImage?'':source?.avatar||'');
+  const ref=make('div','reference'), source=samples.find(x=>x.key===c.sourceKey);const src=studioPortrait(c.ref)||(c.hideSourceImage?'':source?.avatar||'');
   if(src){const img=make('img');img.src=src;img.alt='reference for '+(c.name||'character '+(index+1));ref.append(img)}
   const file=make('label','',src?'replace reference':'+ reference'), input=make('input');input.type='file';input.accept='image/*';input.setAttribute('aria-label',src?'replace reference':'add reference');
   input.addEventListener('change',async()=>{
@@ -1030,7 +1032,7 @@ function drawSubject(){
    catch(_){file.firstChild.textContent='image could not open'}
   });file.append(input);ref.append(file);
   if(src)ref.append(button('clear',()=>{if(c.ref)c.ref='';else c.hideSourceImage=true;persist();drawSubject()},'ghost'));
-  card.append(ref);
+  card.append(ref,characterAppearanceMenu(c));
   card.append(characterTagPicker(c,source?.tags||[]));
   const actions=make('div','row char-controls');
   actions.append(button('remove',()=>{
