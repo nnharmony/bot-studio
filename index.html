@@ -221,6 +221,18 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-writing-dock .find-options summary{cursor:pointer;padding:3px 0}
 .studio-writing-dock .find-options input[type=checkbox]{vertical-align:middle}
 .studio-writing-dock .find-status{margin:4px 0 0}
+.studio-writing-dock .writer-more-row,.studio-writing-dock .writer-symbols{display:flex;flex-wrap:wrap;gap:4px;padding-top:5px}
+.studio-writing-dock .writer-more-row button,.studio-writing-dock .writer-symbols button{min-height:34px;padding:4px 8px;font-size:12px}
+.studio-writing-dock .writer-symbols button{min-width:36px;font-size:15px}
+.studio-writing-dock .dock-actions .writer-more-toggle{position:sticky;right:0;margin-left:auto;background:var(--panel2)}
+@media(max-width:390px){.studio-writing-dock .dock-actions{gap:3px}.studio-writing-dock .dock-actions button{padding-inline:4px}}
+.writer-tool-dialog{width:min(420px,calc(100% - 24px));max-height:80dvh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px}
+.writer-tool-dialog::backdrop{background:#0009}
+.writer-tool-dialog h2{margin:0}
+.writer-tool-dialog input,.writer-tool-dialog textarea{display:block;width:100%;margin:8px 0}
+.writer-tool-dialog textarea{min-height:85px}
+.writer-tool-dialog .row{flex-wrap:wrap;gap:7px}
+.writer-tool-dialog a[aria-disabled=true]{opacity:.5;pointer-events:none}
 #tabbody:has(~ .studio-writing-dock) .field>.textactions{display:none!important}
 #tabbody:has(~ .studio-writing-dock) .block>.textactions>button:is([data-copyblock],[data-undo],[data-redo],[data-findaction],[data-format]){display:none!important}
 .studio-home-title{font-size:19px;color:var(--pink);margin:2px 0 11px}
@@ -719,11 +731,21 @@ const settingRows=[
  ["outdoor",["balcony","rooftop","street","alley","road","station","subway","skyline","forest","beach","cafe","stars","canyon","nebula","castle","lanterns"]]
 ];
 const appearanceSections=[
- ['hair',[['hairColor','color',['black','dark brown','brown','blond'],true],['hairStyle','style',['curly','neat','messy','too long','short','buzzcut']]]],
- ['eyes',[['eyeColor','color',['dark','hazel'],true],['eyeShape','shape',['narrow','almond']]]],
- ['face',[['faceShape','shape',['angular','strong jaw']],['expression','expression',['neutral','stoic','vigilant','distant']]]],
- ['body',[['body','',['athletic','muscular','strong','lean','boxer']]]],
- ['skin',[['skin','',['tattoos','scars','youthful','no hair','smooth']]]]
+ ['hair',[
+  ['hairColor','color',['black','dark brown','brown','light brown','blond','dark blond','ash blond','auburn','copper','gray','white'],true],
+  ['hairStyle','style',['curly','neat','messy','too long','short','buzzcut','straight','wavy','tousled','slicked-back','side-parted','shoulder-length','long']]
+ ]],
+ ['eyes',[
+  ['eyeColor','color',['dark','hazel','dark brown','brown','amber','green','olive green','blue','gray','blue-gray'],true],
+  ['eyeShape','shape',['narrow','almond','hooded','deep-set','round','downturned']]
+ ]],
+ ['face',[
+  ['faceShape','shape',['angular','strong jaw','high cheekbones','sharp features','soft features','oval','round']],
+  ['expression','expression',['neutral','stoic','vigilant','distant','stern','relaxed','tired','frowning']],
+  ['facialHair','facial hair',['clean-shaven','light stubble','heavy stubble','short beard','mustache'],true]
+ ]],
+ ['body',[['body','',['athletic','muscular','strong','lean','boxer','slim','toned','tall','broad shoulders']]]],
+ ['skin',[['skin','',['tattoos','scars','youthful','no hair','smooth','freckles','moles','pale','tanned','olive skin','natural texture']]]]
 ];
 const tagCatalog=[...new Set(studioImageTagCatalog())];
 const samples=collection;
@@ -966,9 +988,10 @@ function appearanceDetails(c){
  const hair=[...read('hairStyle'),...read('hairColor')].join(', ');
  const eyes=[...read('eyeShape').map(x=>x==='almond'?'almond-shaped':x),...read('eyeColor')].join(', ');
  const expressions=read('expression').join(', ');
- const phrases={angular:'angular face',youthful:'youthful skin','no hair':'no body hair',smooth:'smooth skin'};
+ const phrases={angular:'angular face',oval:'oval face',round:'round face',youthful:'youthful skin','no hair':'no body hair',smooth:'smooth skin',pale:'pale skin',tanned:'tanned skin','natural texture':'natural skin texture'};
  return [hair&&hair+' hair',eyes&&eyes+' eyes',...read('faceShape').map(x=>phrases[x]||x),
-  expressions&&expressions+' expression',...read('body').map(x=>x==='boxer'?'boxer’s build':x+' build'),
+  expressions&&expressions+' expression',...read('facialHair'),
+  ...read('body').map(x=>x==='boxer'?'boxer’s build':x==='tall'||x==='broad shoulders'?x:x+' build'),
   ...read('skin').map(x=>phrases[x]||x)].filter(Boolean);
 }
 function characterAppearanceMenu(c){
@@ -1325,6 +1348,74 @@ function historyKey(el){
  }
  return key?cur.id+'::'+key:null;
 }
+const studioWriterSymbols=['♡','♥︎','୨୧','☆','✦','✧','♪','∞','·','…','—','<3'];
+function writerMoreHtml(target){
+ const t=esc(target), button=(kind,label)=>'<button type="button" class="button" data-writer-more="'+kind+'" data-target="'+t+'">'+label+'</button>';
+ return '<section class="writer-more-panel" aria-label="extra writing tools" hidden><div class="writer-more-row">'+button('symbols','symbols')+button('bold','****')+button('brackets','[]')+button('dictionary','dictionary')+button('translate','translate')+'</div><div class="writer-symbols" role="group" aria-label="text symbols" hidden>'+studioWriterSymbols.map(x=>'<button type="button" class="button" data-writer-more="insert" data-writer-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
+}
+function writerMoreSet(dock,open){
+ const panel=dock?.querySelector('.writer-more-panel');if(!panel)return;
+ const toggle=dock.querySelector('[data-writer-more="toggle"]');
+ panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+ if(!open)panel.querySelector('.writer-symbols').hidden=true;
+ dock.toggleAttribute('data-search-open',open||!dock.querySelector('.find-panel').hidden);
+}
+function writerMoreApply(el,start,end,left,right=''){
+ const selected=el.value.slice(start,end);
+ saveEditUndo(el);
+ el.setRangeText(right?left+selected+right:left,start,end,'end');
+ el.focus({preventScroll:true});
+ if(right)el.setSelectionRange(start+left.length,start+left.length+selected.length);
+ el.dispatchEvent(new Event('input',{bubbles:true}));
+ rememberFieldCaret(el);
+}
+function writerToolDialog(title,html,prepare){
+ const dlg=document.createElement('dialog');
+ dlg.className='writer-tool-dialog';
+ dlg.setAttribute('aria-label',title);
+ dlg.innerHTML='<div class="row spread"><h2>'+esc(title)+'</h2><form method="dialog"><button class="ghost tiny">done</button></form></div>'+html;
+ root.append(dlg);dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ prepare(dlg);dlg.showModal();
+}
+function writerMoreCommand(el,kind,node){
+ if(!el||!historyKey(el))return;
+ const dock=node.closest('.studio-writing-dock'),panel=dock?.querySelector('.writer-more-panel');
+ if(!panel||dock.dataset.target!==el.id)return;
+ const cached=document.activeElement===el?null:fieldCarets.get(el.id);
+ const start=Math.min(el.value.length,cached?.[0]??el.selectionStart??el.value.length),end=Math.min(el.value.length,cached?.[1]??el.selectionEnd??el.value.length);
+ const chosen=el.value.slice(start,end);
+ if(kind==='toggle'){
+  const open=panel.hidden;
+  if(open&&!dock.querySelector('.find-panel').hidden)findCommand(el,'close');
+  writerMoreSet(dock,open);return;
+ }
+ if(kind==='symbols'){const box=panel.querySelector('.writer-symbols');box.hidden=!box.hidden;return}
+ if(kind==='insert'&&studioWriterSymbols.includes(node.dataset.writerSymbol)){writerMoreApply(el,start,end,node.dataset.writerSymbol);writerMoreSet(dock,false);return}
+ if(kind==='bold'||kind==='brackets'){const [left,right]=kind==='bold'?['**','**']:['[',']'];writerMoreApply(el,start,end,left,right);writerMoreSet(dock,false);return}
+ if(kind==='dictionary'){
+  const valid=s=>/^[\p{L}\p{M}'’-]{1,60}$/u.test(s);
+  const word=valid(chosen.trim())?chosen.trim():'';
+  writerToolDialog('dictionary','<input type="text" aria-label="English word" placeholder="English word" maxlength="60" value="'+esc(word)+'"><a class="button" target="_blank" rel="noopener noreferrer">open Merriam-Webster</a>',dlg=>{
+   const input=dlg.querySelector('input'),link=dlg.querySelector('a');
+   const sync=()=>{const v=input.value.trim();if(valid(v)){link.href='https://www.merriam-webster.com/dictionary/'+encodeURIComponent(v);link.removeAttribute('aria-disabled')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true')}};
+   input.addEventListener('input',sync);sync();
+  });return;
+ }
+ if(kind==='translate'){
+  writerToolDialog('translate','<textarea aria-label="text to translate" placeholder="paste or type text" maxlength="500">'+esc(chosen.slice(0,500))+'</textarea><div class="row"><button type="button" class="button" data-translate-copy>copy text</button><button type="button" class="button" data-translate-open>translate to English</button></div>',dlg=>{
+   const input=dlg.querySelector('textarea'),launch=dlg.querySelector('[data-translate-open]');
+   const sync=()=>launch.disabled=!input.value.trim();input.addEventListener('input',sync);sync();
+   dlg.querySelector('[data-translate-copy]').addEventListener('click',()=>copyText(input.value));
+   launch.addEventListener('click',()=>{
+    const snippet=input.value.trim().slice(0,500);if(!snippet)return;
+    const url=new URL('https://translate.google.com/');
+    url.search=new URLSearchParams({sl:'auto',tl:'en',text:snippet,op:'translate'});
+    window.open(url.href,'_blank','noopener,noreferrer');
+   });
+  });
+ }
+}
+
 function studioDockViewport(){
  const v=window.visualViewport;
  const h=document.documentElement.clientHeight;
@@ -1337,17 +1428,19 @@ function studioDockFor(el){
  if(!el.id)el.id='studio_text_'+(++studioTextId);
  let dock=root.querySelector('.studio-writing-dock');
  if(dock?.dataset.target===el.id)return;
- const reopen=!!dock?.hasAttribute('data-search-open');
+ const reopen=!!dock&&!dock.querySelector('.find-panel').hidden;
+ const reopenMore=!!dock&&!dock.querySelector('.writer-more-panel').hidden;
  if(!dock){dock=document.createElement('section');dock.className='studio-writing-dock';dock.setAttribute('aria-label','Writing tools');root.append(dock)}
  dock.removeAttribute('data-search-open');dock.dataset.target=el.id;
  const title=el.labels?.[0]?.textContent?.trim()||el.getAttribute('aria-label')||(el.dataset.themekey==='text'?'Theme text':el.dataset.relationfield||el.dataset.prop||'Text');
  const t=esc(el.id);
- dock.innerHTML=findPanelHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><button type="button" class="button find-open" data-findaction="toggle" data-target="'+t+'" aria-label="Find &amp; replace" aria-expanded="false">⌕</button><button type="button" class="button edit-history" data-undo="'+t+'" aria-label="Undo: laatste bewerking in dit veld">&lt;</button><button type="button" class="button edit-history" data-redo="'+t+'" aria-label="Redo: bewerking opnieuw uitvoeren">&gt;</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“”</button><button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">**</button><button type="button" class="button" data-dockcopy="'+t+'">copy</button></div>';
+ dock.innerHTML=findPanelHtml(el.id)+writerMoreHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><button type="button" class="button find-open" data-findaction="toggle" data-target="'+t+'" aria-label="Find &amp; replace" aria-expanded="false">⌕</button><button type="button" class="button edit-history" data-undo="'+t+'" aria-label="Undo: laatste bewerking in dit veld">&lt;</button><button type="button" class="button edit-history" data-redo="'+t+'" aria-label="Redo: bewerking opnieuw uitvoeren">&gt;</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“”</button><button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">**</button><button type="button" class="button" data-dockcopy="'+t+'">copy</button><button type="button" class="button writer-more-toggle" data-writer-more="toggle" data-target="'+t+'" aria-label="extra tools" aria-expanded="false">•••</button></div>';
  const state=findStateFor(el),panel=dock.querySelector('.find-panel');
  panel.querySelector('[data-findterm]').value=state.term;
  panel.querySelector('[data-findreplacement]').value=state.replacement;
  panel.querySelector('[data-findcase]').checked=state.caseSensitive;
  if(reopen){panel.hidden=false;dock.setAttribute('data-search-open','');dock.querySelector('[data-findaction="toggle"]').setAttribute('aria-expanded','true');refreshFindPanel(el)}
+ if(reopenMore)writerMoreSet(dock,true);
  refreshHistoryButtons();studioDockViewport();
 }
 root.addEventListener('focusin',e=>studioDockFor(e.target));
@@ -1517,10 +1610,11 @@ if(d.action==='rewrite'&&currentKind==='project'){if(!confirm('Nieuwe rewrite ma
 if(d.action==='deleteproject'&&currentKind==='project'){if(!confirm('Dit hele project verwijderen? Dit is definitief; exporteer eerst een back-up.'))return;let id=cur.id;await txRun('projects','delete',id);projects=projects.filter(p=>p.id!==id);cur=null;currentKind='';await go('catalog');toast('Project verwijderd');return}
 if(d.action==='saveversion'){if(currentKind==='project')await createSnapshot();return}
 if(d.action==='addblock'){cur.dialogue.push({id:uid(),label:'',text:''});deferSave();const target=$('#dialogueList');if(target){let i=cur.dialogue.length-1;target.insertAdjacentHTML('beforeend',blockHtml(dialogueStats()[i]));refreshDialogue();target.lastElementChild.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
+if(d.writerMore){writerMoreCommand(document.getElementById(d.target),d.writerMore,b);return}
 if(d.dockcopy){await copyText(document.getElementById(d.dockcopy)?.value||'');return}
 if(d.undo){editUndoRedo(document.getElementById(d.undo),'undo');return}
 if(d.redo){editUndoRedo(document.getElementById(d.redo),'redo');return}
-if(d.findaction){findCommand(document.getElementById(d.target),d.findaction);return}
+if(d.findaction){if(d.findaction==='toggle')writerMoreSet(b.closest('.studio-writing-dock'),false);findCommand(document.getElementById(d.target),d.findaction);return}
 if(d.insertToken){insertFieldToken(document.getElementById(d.target),d.insertToken);return}
 if(d.copyfield){await copyText(cur[d.copyfield]||'');return}
 if(d.copyblock){await copyText(cur.dialogue.find(x=>x.id===d.copyblock)?.text||'');return}
@@ -1541,7 +1635,7 @@ root.addEventListener('select',e=>rememberFieldCaret(e.target),true);
 root.addEventListener('input',e=>rememberFieldCaret(e.target),true);
 root.addEventListener('keyup',e=>rememberFieldCaret(e.target),true);
 root.addEventListener('pointerup',e=>rememberFieldCaret(e.target),true);
-root.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-insert-token]');if(b){const ta=document.getElementById(b.dataset.target);if(document.activeElement===ta)rememberFieldCaret(ta)}},true);
+root.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-insert-token],button[data-writer-more]');if(b){const ta=document.getElementById(b.dataset.target);if(document.activeElement===ta)rememberFieldCaret(ta)}},true);
 root.addEventListener('click',handleClick);head.addEventListener('click',handleClick);
 root.addEventListener('input',e=>{let t=e.target,d=t.dataset;if(t.id==='search'){search=t.value;visibleCount=48;updateCatalogList();return}
 if(d.imageField&&avatarWorkspace&&d.imagePart!=='photo'){
