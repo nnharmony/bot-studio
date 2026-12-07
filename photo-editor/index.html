@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#19161f"><meta name="description" content="A private, touch-first image editing lab."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="image editor"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>image editor</title><link rel="stylesheet" href="./editor.css?v=3"><script defer src="./editor.js?v=3"></script></head>
+<body><main class="app">
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/><path d="M9 15l6-6m-2 0h2v2"/></svg></span><div><h1>image editor</h1></div></div>
+  <div class="actions"><label class="icon import" title="open image"><svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg><input id="file" type="file" accept="image/*" aria-label="open image"></label><button id="export" class="button accent" disabled>export</button></div>
+</header>
+<section class="work" aria-label="image workspace">
+  <div class="stage" id="stage">
+    <div id="empty" class="empty">
+      <div class="empty-graphic" aria-hidden="true"><div class="frame"><svg viewBox="0 0 98 72"><circle cx="71" cy="21" r="7"/><path d="M5 60l24-26 16 17 10-10 21 19"/><path d="M64 60l12-15 17 15"/></svg></div><i></i></div>
+      <h2>open an image</h2><p>Choose a photo or try the sample.</p><div class="empty-actions"><label class="button accent pick">choose photo<input id="firstFile" type="file" accept="image/*" aria-label="choose photo"></label><button class="button quiet" id="sample">try sample</button></div>
+    </div>
+    <div class="viewport" id="viewport" hidden><div id="frame" class="canvas-frame"><canvas id="canvas" aria-label="photo editing canvas"></canvas><div id="cursor" class="cursor" hidden></div></div></div>
+    <span id="beforeLabel" class="before" hidden>original</span>
+  </div>
+  <div class="viewbar">
+    <div class="history" role="group" aria-label="history">
+      <button class="icon" id="undo" aria-label="undo" title="undo" disabled><svg viewBox="0 0 24 24"><path d="m8 6-4 4 4 4m-4-4h10a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button class="icon" id="redo" aria-label="redo" title="redo" disabled><svg viewBox="0 0 24 24"><path d="m16 6 4 4-4 4m4-4H10a5 5 0 0 0 0 10h3"/></svg></button>
+      <button class="icon" id="before" aria-label="before / after" title="before / after" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M12 5v14"/></svg></button>
+    </div>
+    <div class="view-center"><span id="dimensions" class="dimensions">local editing</span><button class="icon" type="button" id="focusView" aria-label="focus view" aria-pressed="false" title="focus view" hidden><svg viewBox="0 0 24 24"><path class="enter-focus" d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/><path class="exit-focus" d="M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4"/></svg></button></div>
+    <div class="zoom" role="group" aria-label="zoom"><button class="icon" id="zoomOut" aria-label="zoom out" disabled>−</button><button class="fit" id="fit" aria-label="fit image" disabled>fit</button><button class="icon" id="zoomIn" aria-label="zoom in" disabled>+</button></div>
+  </div>
+</section>
+<div class="below" id="below">
+  <div id="notice" role="status" class="notice" hidden></div>
+  <section class="dock" aria-label="editor tools">
+    <div class="dock-heading"><h2 id="toolTitle">liquify</h2><button class="icon fold" type="button" id="fold" aria-label="show or hide tool controls" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></svg></button></div>
+    <div id="options" class="options"></div>
+    <nav id="modes" aria-label="editing tools"></nav>
+  </section>
+</div>
+<dialog id="exportPanel" aria-labelledby="exportTitle"><form method="dialog" class="dialog-body"><div class="dialog-top"><h2 id="exportTitle">export image</h2><button class="icon" aria-label="close export">×</button></div><label class="dialog-field">format<select id="format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label><div class="dialog-field" id="qualityBox" hidden><label for="quality">quality</label><input id="quality" type="range" min="50" max="100" value="94"><output id="qualityValue">94%</output></div><button id="download" type="button" class="button accent">download image</button></form></dialog>
+</main></body></html>
