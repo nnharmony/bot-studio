@@ -14,12 +14,18 @@ const canvas=$('canvas'), stage=$('stage'), frame=$('frame'), view=$('viewport')
 const layer=(w=1,h=1)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 let work=layer(), original=null, paintLayer=null, restoreLayer=null, mask=null, maskImage=null, name='image', zoom=1, panX=0,panY=0, showOriginal=false, showMask=false, fitScale=1, collapsed=mobileEditor.matches;
 let past=[],future=[], version=0, photoRequest=0, renderQueued=false, filterPreview=null, mode='liquify', tool='push', noticeTimer=0;
-let size=34, strength=45, softness=64, opacity=48, ink='#b6819d', paintBlend='source-over', activeBlend='source-over', wide=100,tall=100, filter='bw film', intensity=75, filterGroup='all', stamp='', stampSize=24;
+let size=34, strength=45, softness=64, opacity=48, ink='#b6819d', paintBlend='source-over', activeBlend='source-over', wide=100,tall=100, filter=null, intensity=65, filterGroup='looks', stamp='', stampSize=24;
 let favorites=loadLocal('image-editor:favorites',[]), saved=loadLocal('image-editor:filters',[]);
 const LIMIT=1600, HISTORY_BYTES=92000000;
 const modeNames=['liquify','transform','paint','filters','stamp'];
 const subtools={liquify:['push','slim','expand','twirl','restore','protect','unprotect'],paint:['soft','solid','tint','shadow','highlight','liner','erase','eyedropper']};
-const filterNames=['bw film','bw cold','bw warm','polaroid','de-yellow','old tv','soft blur','dark cinema','flash'];
+const filterGroups={
+ looks:['brighten','soft dark','depth','de-yellow','soft portrait','cool portrait','dark cinema'],
+ 'b&w':['bw film','bw soft','bw cold','bw warm'],
+ camera:['polaroid','pocket cam','soft blur','old tv','flash']
+};
+const filterNames=Object.values(filterGroups).flat();
+const filterStrength={brighten:75,'soft dark':65,depth:65,'de-yellow':70,'soft portrait':65,'cool portrait':60,'dark cinema':65,'bw film':100,'bw soft':100,'bw cold':100,'bw warm':100,polaroid:75,'pocket cam':80,'soft blur':60,'old tv':70,flash:65};
 const icons={liquify:'M3 9c4-5 7 5 11 0s6-3 7-2M3 15c4-5 7 5 11 0s6-3 7-2',transform:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6m5 1 8-8m-4 0h4v4',paint:'M13 14 21 5l-2-2-9 8m4 3c0 3-2 6-10 6 3-2 0-5 4-7 2-1 4-1 6 1Z',filters:'M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4M10 17v4',stamp:'M5 17h14v4H5zm2 0v-3h3l-1-6a3 3 0 1 1 6 0l-1 6h3v3'};
 const ctx=c=>c.getContext('2d',{willReadFrequently:true});
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -38,7 +44,7 @@ function restoreSnap(s){
  work=layer(s.pixels.width,s.pixels.height);ctx(work).putImageData(s.pixels,0,0);paintLayer=s.paint?layer(work.width,work.height):null;
  if(s.paint)ctx(paintLayer).putImageData(s.paint,0,0);
  mask=s.mask?.slice()||null;maskImage=null;restoreLayer=s.restore;activeBlend=s.blend;filterPreview=null;showOriginal=false;
- if(changed)resetView();version++;render();refresh();
+ if(changed)resetView();version++;render();refresh();if(mode==='filters')controls();
 }
 function undo(){if(!past.length)return;future.push(snapshot());restoreSnap(past.pop())}
 function redo(){if(!future.length)return;past.push(snapshot());restoreSnap(future.pop())}
@@ -99,7 +105,7 @@ function install(im,label){
  const scale=Math.min(1,LIMIT/Math.max(im.naturalWidth,im.naturalHeight));
  work=layer(Math.max(1,Math.round(im.naturalWidth*scale)),Math.max(1,Math.round(im.naturalHeight*scale)));ctx(work).drawImage(im,0,0,work.width,work.height);
  original=copyCanvas(work);restoreLayer=original;paintLayer=mask=maskImage=null;name=label.replace(/\.[^.]+$/,'')||'image';
- past=[];future=[];filterPreview=null;showOriginal=showMask=false;activeBlend='source-over';version++;resetView();refresh();render();controls();
+ past=[];future=[];clearPreview();filter=null;intensity=65;showOriginal=showMask=false;activeBlend='source-over';version++;resetView();refresh();render();controls();
  notify(scale<1?'Opened for testing at '+work.width+' × '+work.height+'.':'');
 }
 async function openFile(file){
@@ -234,34 +240,73 @@ function transform(){
  work=copyCanvas(work,w,h);restoreLayer=copyCanvas(restoreLayer,w,h);wide=tall=100;resetView();version++;remember(old);render();controls();
 }
 const tintRules={
+ // desaturation, contrast, rgb offsets, exposure, midtone lift, highlight rolloff, grain
  'bw film':[1,1.22,0,0,0,1], 'bw cold':[1,1.07,-8,0,13,1], 'bw warm':[1,.98,13,5,-11,1],
  polaroid:[.18,.87,13,7,-4,.93], 'de-yellow':[.07,1,-7,-4,12,1],
- 'old tv':[.35,1.14,-4,9,-2,.94], 'dark cinema':[.24,1.18,-10,-4,6,.86],flash:[.08,1.19,7,5,4,1.09]
+ 'old tv':[.35,1.14,-4,9,-2,.94], 'dark cinema':[.24,1.18,-10,-4,6,.86],flash:[.08,1.19,7,5,4,1.09],
+ brighten:[.02,1.01,2,2,2,1.03,34,10],
+ 'soft dark':[.09,.94,0,-1,-1,.89,-12,7],
+ depth:[-.05,1.14,0,0,1,1,8,7],
+ 'soft portrait':[.11,.90,8,2,3,1,20,10],
+ 'cool portrait':[.16,.94,-4,0,8,1,16,8],
+ 'bw soft':[1,.86,0,0,0,1,11,5,2],
+ 'pocket cam':[.21,1.07,0,4,4,.97,2,2,11]
 };
-function clearPreview(){if(filterPreview){filterPreview=null;render()}}
-function previewFilter(){
- if(!original||mode!=='filters')return;
- if(!filterPreview||filterPreview.version!==version)filterPreview={version,base:composition(),frame:null};
- const base=filterPreview.base,c=copyCanvas(base),d=ctx(c),alpha=intensity/100;
- if(filter==='soft blur'){
+let filterTick=0, thumbSource=null, thumbVersion=-1;
+function makeFilter(base,key,strength){
+ const c=copyCanvas(base), d=ctx(c),alpha=strength/100;
+ if(!alpha||!key)return c;
+ if(key==='soft blur'){
   // Small offset blend works with Canvas 2D even where context.filter is unavailable.
   const blur=layer(c.width,c.height),bd=ctx(blur),r=Math.max(1,Math.min(c.width,c.height)*.006*alpha);bd.drawImage(base,0,0);
   bd.globalAlpha=.12*alpha;
   for(let j=0;j<12;j++){const a=j*Math.PI/6;bd.drawImage(base,Math.cos(a)*r,Math.sin(a)*r)}
   d.drawImage(blur,0,0);
- }else if(tintRules[filter]){
-  const [gray,contrast,red,green,blue,brightness]=tintRules[filter],image=d.getImageData(0,0,c.width,c.height),p=image.data;
-  for(let i=0;i<p.length;i+=4){const l=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];
-   const rr=((p[i]*(1-gray)+l*gray)*brightness-128)*contrast+128+red,gg=((p[i+1]*(1-gray)+l*gray)*brightness-128)*contrast+128+green,bb=((p[i+2]*(1-gray)+l*gray)*brightness-128)*contrast+128+blue;
+ }else if(tintRules[key]){
+  if(key==='pocket cam'){
+   const scale=Math.max(.24,1-.75*alpha);
+   const mini=copyCanvas(base,Math.max(1,Math.round(c.width*scale)),Math.max(1,Math.round(c.height*scale)));
+   d.globalAlpha=alpha;d.imageSmoothingEnabled=false;d.drawImage(mini,0,0,c.width,c.height);d.globalAlpha=1;
+  }
+  const [gray,contrast,red,green,blue,brightness,lift=0,rolloff=0,grain=0]=tintRules[key],image=d.getImageData(0,0,c.width,c.height),p=image.data;
+  for(let i=0;i<p.length;i+=4){
+   const l=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2],x=l/255;
+   const noise=grain?(((Math.imul(i/4+1, 0x9e3779b1)>>>9)&16383)/8192-1)*grain:0;
+   const bias=lift*4*x*(1-x)-rolloff*x*x+noise;
+   const rr=((p[i]*(1-gray)+l*gray)*brightness-128)*contrast+128+red+bias,
+         gg=((p[i+1]*(1-gray)+l*gray)*brightness-128)*contrast+128+green+bias,
+         bb=((p[i+2]*(1-gray)+l*gray)*brightness-128)*contrast+128+blue+bias;
    p[i]+=alpha*(rr-p[i]);p[i+1]+=alpha*(gg-p[i+1]);p[i+2]+=alpha*(bb-p[i+2]);
   }
   d.putImageData(image,0,0);
  }
- filterPreview.frame=c;showOriginal=false;refresh();redraw();
+ return c;
 }
-let filterTick=false;
-function queueFilter(){if(filterTick)return;filterTick=true;requestAnimationFrame(()=>{filterTick=false;previewFilter()})}
-function applyFilter(){if(!filterPreview?.frame)return;const s=snapshot();work=filterPreview.frame;paintLayer=null;filterPreview=null;version++;remember(s);render();notify('Filter applied.')}
+function clearPreview(){
+ if(filterTick)cancelAnimationFrame(filterTick);filterTick=0;
+ if(filterPreview){filterPreview=null;render()}
+}
+function previewFilter(){
+ if(!original||mode!=='filters'||!filter)return;
+ if(!filterPreview||filterPreview.version!==version)filterPreview={version,base:composition(),frame:null};
+ filterPreview.frame=makeFilter(filterPreview.base,filter,intensity);showOriginal=false;refresh();redraw();
+}
+function queueFilter(){if(!filterTick)filterTick=requestAnimationFrame(()=>{filterTick=0;previewFilter()})}
+function applyFilter(){
+ if(!filter||!intensity)return;
+ if(filterTick)cancelAnimationFrame(filterTick);filterTick=0;
+ previewFilter();
+ if(!filterPreview?.frame)return;
+ const s=snapshot();work=filterPreview.frame;paintLayer=null;filterPreview=null;version++;remember(s);filter=null;render();controls();notify('Filter applied.');
+}
+function filterThumbnailSource(){
+ if(thumbVersion===version&&thumbSource)return thumbSource;
+ const base=filterPreview?.version===version?filterPreview.base:composition(),side=Math.min(base.width,base.height);
+ thumbSource=layer(80,80);const d=ctx(thumbSource);
+ d.drawImage(base,(base.width-side)/2,(base.height-side)/2,side,side,0,0,80,80);
+ thumbVersion=version;
+ return thumbSource;
+}
 function setMode(m){
  if(original&&mobileEditor.matches)setToolDrawer(mode!==m||collapsed);
  if(mode!==m){clearPreview();mode=m;tool=subtools[m]?.[0]||m;if(m!=='liquify')showMask=false;showOriginal=false;$('cursor').hidden=true}
@@ -277,13 +322,15 @@ function range(label,value,fn,lo=1,hi=100,unit='%'){
 }
 function chips(names,active,on){const row=el('div','chips');for(const v of names)row.append(button(v,()=>on(v),'chip',v===active));return row}
 function controls(){
- const controls=$('options'),tabs=$('modes'); const active=document.activeElement, focusText=active?.tagName==='BUTTON'?active.textContent:null;
- const chipsOffset=controls.querySelector('.chips')?.scrollLeft||0;
- $('toolTitle').textContent=mode;controls.replaceChildren();tabs.replaceChildren();
+ const panel=$('options'),tabs=$('modes'); const active=document.activeElement, focusText=active?.tagName==='BUTTON'?active.textContent:null;
+ const chipsOffset=panel.querySelector('.chips')?.scrollLeft||0;
+ const previousStrip=panel.querySelector('.filter-strip'), stripOffset=previousStrip?.dataset.group===filterGroup?previousStrip.scrollLeft:0;
+ const previousTop=panel.scrollTop;
+ $('toolTitle').textContent=mode;panel.replaceChildren();tabs.replaceChildren();
  for(const m of modeNames){const b=button('',()=>setMode(m),'',m===mode);b.append(modeIcon(m),el('span','',m));if(mobileEditor.matches&&m===mode){b.setAttribute('aria-controls','options');b.setAttribute('aria-expanded',String(!collapsed))}tabs.append(b)}
  const sliders=el('div','controls'),tail=el('div','control-line');
  if(subtools[mode]){
-   controls.append(chips(subtools[mode],tool,t=>{tool=t;controls();if(mode==='liquify'){showMask=['protect','unprotect'].includes(t);redraw()}}));
+   panel.append(chips(subtools[mode],tool,t=>{tool=t;controls();if(mode==='liquify'){showMask=['protect','unprotect'].includes(t);redraw()}}));
    if(tool!=='eyedropper')sliders.append(range('size',size,v=>size=v),range(mode==='paint'?'opacity':'strength',mode==='paint'?opacity:strength,v=>mode==='paint'?opacity=v:strength=v),range('softness',softness,v=>softness=v));
  }
  if(mode==='liquify'){
@@ -299,15 +346,29 @@ function controls(){
   for(const [key,label] of [['source-over','normal'],['multiply','multiply'],['screen','screen'],['overlay','overlay'],['soft-light','soft light'],['color','color']])blend.add(new Option(label,key));
   blend.value=paintBlend;blend.onchange=()=>paintBlend=blend.value;tail.append(col,blend);
  }else if(mode==='filters'){
-  controls.append(chips(['all','favorites','custom'],filterGroup,v=>{filterGroup=v;controls()}));
-  const names=filterGroup==='all'?filterNames:filterGroup==='favorites'?favorites:saved.map(x=>x.name);
-  if(names.length){
-   const activePreset=filterGroup==='custom'?saved.find(x=>x.filter===filter&&x.intensity===intensity)?.name:filter;
-   controls.append(chips(names,activePreset,v=>{const pick=filterGroup==='custom'?saved.find(x=>x.name===v):null;filter=pick?.filter||v;if(pick)intensity=pick.intensity;previewFilter();controls()}));
-  }else controls.append(el('p','muted-note',filterGroup==='favorites'?'No favorites yet.':'No custom presets yet.'));
+  const groups=chips([...Object.keys(filterGroups),'favorites','custom'],filterGroup,v=>{filterGroup=v;controls()});
+  groups.classList.add('filter-groups');panel.append(groups);
+  const picks=filterGroup==='custom'?saved.filter(v=>v&&filterNames.includes(v.filter)):
+   (filterGroup==='favorites'?favorites:filterGroups[filterGroup]).filter(v=>filterNames.includes(v)).map(key=>({name:key,filter:key,intensity:filterStrength[key]}));
+  if(picks.length){
+   const strip=el('div','filter-strip');strip.dataset.group=filterGroup;strip.setAttribute('role','group');strip.setAttribute('aria-label','filter presets');
+   const thumb=original&&filterThumbnailSource();
+   for(const p of picks){
+    const active=p.filter===filter&&(filterGroup!=='custom'||intensity===p.intensity);
+    const b=button('',()=>{filter=p.filter;intensity=clamp(Number(p.intensity)||0,0,100);previewFilter();controls()},'filter-card',active);
+    b.title=p.name;
+    if(thumb){const tile=makeFilter(thumb,p.filter,clamp(Number(p.intensity)||0,0,100));tile.setAttribute('aria-hidden','true');b.append(tile)}
+    b.append(el('span','',p.name));strip.append(b);
+   }
+   panel.append(strip);
+  }else panel.append(el('p','muted-note',filterGroup==='favorites'?'No favorites yet.':'No custom presets yet.'));
   sliders.append(range('intensity',intensity,v=>{intensity=v;queueFilter()},0,100));
-  const mark=button(favorites.includes(filter)?'★ saved':'☆ favorite',()=>{favorites=favorites.includes(filter)?favorites.filter(x=>x!==filter):[...favorites,filter];saveLocal('image-editor:favorites',favorites);controls()});
-  tail.append(button('apply filter',()=>{if(!filterPreview)previewFilter();applyFilter()},'button accent'),mark,button('save preset',()=>{const p=prompt('Preset name');if(!p?.trim())return;const label=p.trim().slice(0,45);saved=[...saved.filter(x=>x.name!==label),{name:label,filter,intensity}];notify(saveLocal('image-editor:filters',saved)?'Preset saved.':'Preset is available for this session.');controls()}),button('clear preview',clearPreview));
+  const mark=button(favorites.includes(filter)?'★':'☆',()=>{favorites=favorites.includes(filter)?favorites.filter(x=>x!==filter):[...favorites,filter];saveLocal('image-editor:favorites',favorites);controls()},'button quiet',favorites.includes(filter));
+  mark.setAttribute('aria-label','favorite filter');
+  const save=button('save preset',()=>{const p=prompt('Preset name');if(!p?.trim())return;const label=p.trim().slice(0,45);saved=[...saved.filter(x=>x.name!==label),{name:label,filter,intensity}];notify(saveLocal('image-editor:filters',saved)?'Preset saved.':'Preset is available for this session.');controls()});
+  const apply=button('apply',applyFilter,'button accent'), reset=button('reset',()=>{filter=null;clearPreview();showOriginal=false;render();controls()});
+  for(const b of [apply,reset,mark,save])b.disabled=!filter;
+  tail.append(apply,reset,mark,save);tail.classList.add('filter-actions');
  }else if(mode==='stamp'){
   sliders.append(range('size',stampSize,v=>stampSize=v,8,50));
   const words=el('input');words.type='text';words.maxLength=80;words.value=stamp;words.placeholder='watermark text';words.setAttribute('aria-label','watermark text');words.oninput=()=>stamp=words.value;
@@ -316,11 +377,16 @@ function controls(){
    const old=snapshot();flattenPaint();const d=ctx(work);d.save();const n=Math.max(10,Math.min(work.width,work.height)*stampSize/650);d.font='600 '+n+'px system-ui';d.fillStyle='#fffd';d.textAlign='right';d.textBaseline='bottom';d.shadowColor='#16111b';d.shadowBlur=n*.14;d.fillText(stamp.trim(),work.width-12,work.height-12,work.width-24);d.restore();version++;remember(old);render();
   },'button accent'));
  }
- if(sliders.childElementCount)controls.append(sliders);
- if(tail.childElementCount)controls.append(tail);
- if(!original)for(const e of controls.querySelectorAll('button,input,select'))e.disabled=true;
- if(chipsOffset&&controls.querySelector('.chips'))controls.querySelector('.chips').scrollLeft=chipsOffset;
- if(focusText&&!active.isConnected)[...controls.querySelectorAll('button'),...tabs.querySelectorAll('button')].find(x=>x.textContent===focusText)?.focus({preventScroll:true});
+ if(sliders.childElementCount)panel.append(sliders);
+ if(tail.childElementCount)panel.append(tail);
+ if(!original)for(const e of panel.querySelectorAll('button,input,select'))e.disabled=true;
+ if(chipsOffset&&panel.querySelector('.chips'))panel.querySelector('.chips').scrollLeft=chipsOffset;
+ if(mode==='filters'){
+  const strip=panel.querySelector('.filter-strip');
+  if(strip)strip.scrollLeft=stripOffset;
+  panel.scrollTop=previousStrip?.dataset.group===filterGroup?previousTop:0;
+ }
+ if(focusText&&!active.isConnected)[...panel.querySelectorAll('button'),...tabs.querySelectorAll('button')].find(x=>x.textContent===focusText)?.focus({preventScroll:true});
 }
 function setToolDrawer(open){
  collapsed=!open;app.classList.toggle('drawer-closed',collapsed);$('options').hidden=collapsed;

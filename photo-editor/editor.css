@@ -57,3 +57,16 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);
  .app.has-image.drawer-closed .dock{border-radius:11px}
  .app.has-image .options{touch-action:pan-y}
 }
+
+/* A single swipeable row of previews from the open photo. */
+.filter-groups{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;gap:4px}
+.filter-groups .chip{flex:none;padding-inline:8px;white-space:nowrap}
+.filter-strip{display:flex;gap:6px;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:2px 2px 5px;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.filter-card{flex:0 0 57px;min-width:0;display:grid;justify-items:center;gap:3px;padding:2px;border:1px solid transparent;border-radius:8px;color:var(--muted);font-size:.64rem;line-height:1.13}
+.filter-card canvas{width:45px;height:45px;display:block;border-radius:5px}
+.filter-card span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:1px}
+.filter-card[aria-pressed=true]{color:var(--text);background:var(--active);border-color:#9c85bd}
+.filter-actions{gap:4px}
+.filter-actions .button{padding-inline:7px;min-height:28px}
+@media(max-width:799px){.app.has-image .options:has(.filter-strip,.filter-actions){max-height:clamp(100px,41dvh,186px)}}
+.filter-strip{padding-bottom:3px}

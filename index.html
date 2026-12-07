@@ -433,7 +433,7 @@ async function studioOpenPhotoEdit(button){
  const panel=$('#studioPhotoEdit');
  if(panel.open)return;
  const frame=$('#studioPhotoFrame');
- if(!frame.hasAttribute('src')) frame.setAttribute('src','./photo-editor/index.html');
+ if(!frame.hasAttribute('src')) frame.setAttribute('src','./photo-editor/index.html?v=4');
  panel.showModal();
  $('#studioPhotoBack').focus();
  panel.addEventListener('close',()=>button.isConnected&&button.focus(),{once:true});
