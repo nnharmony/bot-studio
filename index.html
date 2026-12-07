@@ -666,12 +666,12 @@ field.value=model.text;
 const characterRows=[
  ["archetype",["military","mafia","badboy","ceo","bodyguard","detective","biker"],[],true],
  ["age",["young","student","young adult","adult","mature"]],
+ ["ethnicity",["european","slavic","russian","asian","arab","african","american","korean","indo"]],
+ ["accessories",["tattoos","scars","watch","necklace","earring","glasses","cap","hat","bag","backpack"],[],true],
  ["face & gaze",["face obscured","looking away","face in shadow","hair over face"],[],true],
  ["presence",["irritable","aloof","cool","cold","serious","stoic","determined","distant","thinking","angry","cocky","smug","arrogant","tongue-out","laughing","exciting","nervous","surprised"]],
  ["gesture",["flexing","middle finger","victory","heart gesture","salute","point","shush"]],
- ["pose",["unposed","standing","walking","running","crossed legs","sitting","squat","kneel","fight"]],
- ["ethnicity",["european","slavic","russian","asian","arab","african","american","korean","indo"]],
- ["accessories",["tattoos","scars","watch","necklace","earring","glasses","cap","hat","bag","backpack"],[],true]
+ ["pose",["unposed","standing","walking","running","crossed legs","sitting","squat","kneel","fight"]]
 ];
 const visualRows=[
  ["style",["realistic","iPhone snapshot","cinematic","dark","art","bohemian","polaroid","grayscale"]],
@@ -810,7 +810,7 @@ function toggleGroup(host,main,extra,key,quick,factory,initial=false){
  refreshOverflow();
 }
 function drawField(host,definition,local){
- const [key,choices,extra=[],multiple]=definition,row=make('div','field'), title=make('h3','',({composition:'pov',atmosphere:'mood'})[key]||key), cell=make('div','option-stack');
+ const [key,choices,extra=[],multiple]=definition,row=make('div','field'), title=make('h3','',({composition:'pov',atmosphere:'mood',accessories:'looks'})[key]||key), cell=make('div','option-stack');
  title.id='title-'+key.replaceAll(/[^a-z0-9]+/g,'-');row.append(title,cell);cell.setAttribute('role','group');cell.setAttribute('aria-labelledby',title.id);
  const current=()=>((local?(active()?.traits??d().traits):d().values)[key]);
  if(!choices){
