@@ -235,6 +235,9 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-grid button{padding:7px 3px;min-height:38px;font-size:13px;border-radius:10px}
 .studio-home-grid button[data-create]{background:#58405e;border-color:#746078}
 .studio-home-grid button[data-studio-avatar]{background:#66548a;border-color:#7a6a99}
+.studio-image-edit.button{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin-top:8px;padding:4px 9px;border-radius:8px;font-size:12px;background:transparent;text-decoration:none}
+.studio-image-edit svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.studio-image-edit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .studio-home-grid button[aria-pressed=true]{background:var(--soft);border-color:#90769a;color:var(--text)}
 #apphead{display:block}
 .studio-shortcuts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:min(100%,390px);margin-inline:auto}
@@ -1115,7 +1118,7 @@ function renderCatalog(){
  const archive=studioHomeProjects('archive',projects,'');
  root.innerHTML=studioProfileHTML()+
    '<section class="studio-home-shelf"><h2>character creation</h2>'+chips(['Regular','Theme','Multi'],'data-create')+'</section>'+
-   '<section class="studio-home-shelf"><h2>image creation</h2>'+chips(Object.keys(studioImageDraftIds),'data-studio-avatar')+'</section>'+
+   '<section class="studio-home-shelf"><h2>image creation</h2>'+chips(Object.keys(studioImageDraftIds),'data-studio-avatar')+'<a class="button studio-image-edit" href="https://image-editor-lab.rockyghost131072.chatgpt.site" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5.5V3h2.5m5 0H13v2.5m0 5V13h-2.5m-5 0H3v-2.5M5 10l2-2 2 2 1-1 1 1"/></svg>edit image</a></section>'+
    '<section class="studio-home-shelf"><div class="studio-collection-heading"><h2>collection</h2><div class="studio-view-toggle" role="group" aria-label="collection view">'+['list','thumbs'].map(v=>'<button type="button" class="button" data-studio-view="'+v+'" aria-pressed="'+(studioCollectionView===v)+'">'+v+'</button>').join('')+'</div></div><div class="studio-home-grid" role="group" aria-label="collection">'+studioCollectionModes.map(k=>'<button type="button" class="button" data-studio-collection="'+k+'" aria-pressed="'+(studioHomeMode===k)+'">'+k+'</button>').join('')+'</div><input class="studio-home-search" type="search" id="search" placeholder="zoek character…" value="'+esc(search)+'" aria-label="zoek character"><div id="catalogResults"></div>'+
    (archive.length?'<details class="studio-home-archive"><summary>archived · '+archive.length+'</summary>'+studioHomeList(archive,'archive')+'</details>':'')+'</section>';
  updateCatalogList();
