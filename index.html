@@ -709,6 +709,24 @@ if(!storageRecord.imageCreatorV3){model.text=legacyText;const existing=collectio
 let nextId=Math.max(0,...model.cast.map(c=>Number(c.id)||0));
 const d=()=>model;
 function persist(){if(avatarWorkspace!==storageRecord||!host.isConnected)return;storageRecord.imageCreatorV3=model;deferSave();}
+function moveSeasonToMood(model){
+ const seasons=selectedOptions(model.values.season).filter(v=>v==='winter'||v==='summer');
+ if(!seasons.length)return;
+ const mood=[...new Set([...selectedOptions(model.values.atmosphere),...seasons])];
+ model.values.atmosphere=mood;
+ delete model.values.season;
+ const previousSeason=model.lines.season, previousMood=model.lines.atmosphere;
+ const lines=model.text.split('\n'), seasonIndex=lines.indexOf(previousSeason), moodIndex=lines.indexOf(previousMood);
+ if(previousSeason&&seasonIndex>=0&&(!previousMood||moodIndex>=0)){
+  const next='atmosphere: '+mood.join(', ');
+  if(moodIndex>=0){lines[moodIndex]=next;lines.splice(seasonIndex,1)}
+  else lines[seasonIndex]=next;
+  model.text=lines.join('\n');
+  model.lines.atmosphere=next;
+ }
+ delete model.lines.season;
+}
+moveSeasonToMood(model);
 field.value=model.text;
 const characterRows=[
  ["archetype",["military","mafia","badboy","ceo","bodyguard","detective","biker"],[],true],
@@ -725,13 +743,12 @@ const visualRows=[
  ["style",["realistic","iPhone snapshot","cinematic","dark","art","bohemian","polaroid","grayscale"]],
  ["composition",["close-up","mid-shot","long-shot","selfie","mirror selfie","¾ view","low angle","from behind","high-angle shot","side view"]],
  ["lighting",["natural daylight","backlighting","neon lighting","cold lighting","flash overflow"]],
- ['atmosphere',['quiet','intimate','tense','moody'],['dreamy','gritty','warm','eerie','melancholic']],['story',["romance","dark romance","forbidden love","caught","hatelove","sub-dom","spicy","dark","horror","melancholic","gray","cold","old-fashioned"],[],true]
+ ['atmosphere',['quiet','intimate','winter','summer','tense','moody'],['dreamy','gritty','warm','eerie','melancholic']],['story',["romance","dark romance","forbidden love","caught","hatelove","sub-dom","spicy","dark","horror","melancholic","gray","cold","old-fashioned"],[],true]
 ];
 const settingRows=[
  ["indoor",["hospital","clinic","corridor","office","study","elevator","small space","basement","house","kitchen","living","bedroom","bathroom","prison","school","mall","gym","shower","class","library","basketball court","stage","casino"]],
  ["outdoor",["balcony","rooftop","street","fountain","pool","alley","road","station","subway","skyline","forest","beach","cafe","stars","canyon","nebula","castle","lanterns"]],
  ["vehicle",["car","bike","truck","van","bus","train","subway","boat","plane"]],
- ["season",["winter","summer"]],
  ["props",["weapon"]]
 ];
 const appearanceSections=[
