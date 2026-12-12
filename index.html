@@ -733,7 +733,6 @@ const characterRows=[
  ["age",["young","student","young adult","adult","mature"]],
  ["ethnicity",["european","slavic","russian","asian","arab","african","american","korean","indo"]],
  ["accessories",["tattoos","scars","watch","necklace","earring","glasses","cap","hat","bag","backpack","sports bag","tie","cufflinks","mask","balaclava"],[],true],
- ["brand",["Nike","Adidas","The North Face","G-Star","Levi’s","Rolex","Armani"]],
  ["face & gaze",["face obscured","looking away","face in shadow","hair over face"],[],true],
  ["presence",["irritable","aloof","cool","cold","serious","stoic","determined","distant","thinking","angry","cocky","smug","arrogant","tongue-out","laughing","exciting","nervous","surprised"]],
  ["gesture",["smile","wink","frown","shush","middle finger","heart gesture","victory","flexing","salute","point"]],
@@ -748,8 +747,7 @@ const visualRows=[
 const settingRows=[
  ["indoor",["hospital","clinic","corridor","office","study","elevator","small space","basement","house","kitchen","living","bedroom","bathroom","prison","school","mall","gym","shower","class","library","basketball court","stage","casino"]],
  ["outdoor",["balcony","rooftop","street","fountain","pool","alley","road","station","subway","skyline","forest","beach","cafe","stars","canyon","nebula","castle","lanterns"]],
- ["vehicle",["car","bike","truck","van","bus","train","subway","boat","plane"]],
- ["props",["weapon"]]
+ ["vehicle",["car","bike","truck","van","bus","train","subway","boat","plane"]]
 ];
 const appearanceSections=[
  ['hair',[
@@ -770,7 +768,9 @@ const appearanceSections=[
  ['outfits',[
   ['outfitTop','top',['plain shirt','plain hoodie','black coat','bomber jacket','leather jacket']],
   ['outfitBottom','bottom',['fitted jeans','black jeans','sweatpants','towel'],true],
-  ['outfitSet','full outfit',['suit','gala outfit','boxing gear','swimwear','gym outfit','pajamas','duster','robe'],true]
+  ['outfitSet','full outfit',['suit','gala outfit','boxing gear','swimwear','gym outfit','pajamas','duster','robe'],true],
+  ['brand','brand',['Nike','Adidas','The North Face','G-Star','Levi’s','Rolex','Armani']],
+  ['props','props',['weapon']]
  ]]
 ];
 const tagCatalog=[...new Set(studioImageTagCatalog())];
@@ -1018,7 +1018,7 @@ function appearanceDetails(c){
  return [hair&&hair+' hair',eyes&&eyes+' eyes',...read('faceShape').map(x=>phrases[x]||x),
   expressions&&expressions+' expression',...read('facialHair'),
   ...read('body').map(x=>x==='boxer'?'boxer’s build':x==='tall'||x==='broad shoulders'?x:x+' build'),
-  ...read('skin').map(x=>phrases[x]||x),...read('outfitTop'),...read('outfitBottom'),...read('outfitSet')].filter(Boolean);
+  ...read('skin').map(x=>phrases[x]||x),...read('outfitTop'),...read('outfitBottom'),...read('outfitSet'),...read('brand'),...read('props')].filter(Boolean);
 }
 function characterAppearanceMenu(c){
  const launch=make('div','appearance-launch'), summary=make('div','appearance-summary');
@@ -1128,7 +1128,16 @@ $('#addChar').onclick=()=>{d().picker=d().picker?'':'choice';drawPicker();$('#ch
 $('#interaction').addEventListener('input',e=>{d().together=e.target.value;persist()});
 $('#interaction').addEventListener('blur',syncChars);
 field.addEventListener('input',()=>{d().text=field.value;hideShare();feedback();persist()});
-async function copyPrompt(){if(!field.value.trim()){field.focus();return}try{await navigator.clipboard.writeText(field.value);feedback('copied')}catch(_){field.focus();field.select();feedback('selected')}}
+function completePrompt(){
+ const text=field.value;const additions=[];
+ const has=(v)=>text.toLowerCase().split(/[^\p{L}\p{N}]+/u).join(' ').includes(v.toLowerCase().split(/[^\p{L}\p{N}]+/u).join(' '));
+ const append=(key,values)=>{const missing=selectedOptions(values).filter(v=>!has(v==='¾ view'?'three-quarter view':v));if(missing.length)additions.push(key+': '+missing.join(', '));};
+ for(const [key,values] of Object.entries(d().traits||{}))append(key,values);
+ for(const [key,values] of Object.entries(d().values||{}))append(key,values);
+ for(const c of d().cast){const missing=[...Object.values(c.traits||{}).flat(),...appearanceDetails(c),...(c.tags||[])].filter(v=>!has(v));if(missing.length)additions.push((c.name||'character')+': '+[...new Set(missing)].join(', '));}
+ return [text.trimEnd(),...additions].filter(Boolean).join('\n');
+}
+async function copyPrompt(){const output=completePrompt();if(!output.trim()){field.focus();return}try{await navigator.clipboard.writeText(output);feedback('copied')}catch(_){field.value=output;field.focus();field.select();feedback('selected')}}
 $('#copy').onclick=copyPrompt;
 function resetDraft(){
  for(const k of Object.keys(model))delete model[k];
@@ -1139,12 +1148,8 @@ const resetButton=$('#resetPrompt'), presetButton=button('preset',savePreset,'gh
 resetButton.before(presetButton);
 presetButton.style.minWidth=resetButton.style.minWidth='64px';
 const ownForm=$('#ownTagForm'), ownSection=ownForm.closest('section');
-const group=make('details');group.open=true;
-group.append(make('summary','','tags & presets'));
-const ownTitle=$('#ownTagsTitle');ownTitle.replaceWith(group);
-group.append(ownTitle,ownForm);
-const presetTitle=make('h3','','presets'), presetList=make('div');
-presetTitle.style.marginTop='12px';group.append(presetTitle,presetList);
+const ownTitle=$('#ownTagsTitle');ownTitle.textContent='tags & presets';
+ const presetList=make('div');presetList.style.marginTop='12px';ownSection.append(presetList);
 let presetBusy=false;
 function presetTransaction(method,value){
  return new Promise((resolve,reject)=>{
@@ -1205,14 +1210,14 @@ $('#ownTagForm').onsubmit=e=>{
 };
 $('#shareCopy').onclick=()=>{hideShare();copyPrompt()};
 $('#share').onclick=async()=>{
- const text=field.value;if(!text.trim()){field.focus();return}
+ const text=completePrompt();if(!text.trim()){field.focus();return}
  hideShare();
  try{
   if(typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({text}))){
    await navigator.share({text});return
   }
  }catch(e){if(e.name==='AbortError')return}
- if(text!==field.value)return;
+ if(text!==completePrompt())return;
  $('#shareMail').href='mailto:?subject='+encodeURIComponent('Image prompt')+'&body='+encodeURIComponent(text);
  $('#shareActions').hidden=false;
 };
