@@ -1130,11 +1130,70 @@ $('#interaction').addEventListener('blur',syncChars);
 field.addEventListener('input',()=>{d().text=field.value;hideShare();feedback();persist()});
 async function copyPrompt(){if(!field.value.trim()){field.focus();return}try{await navigator.clipboard.writeText(field.value);feedback('copied')}catch(_){field.focus();field.select();feedback('selected')}}
 $('#copy').onclick=copyPrompt;
-$('#resetPrompt').onclick=()=>{
- if(!window.confirm('Reset this image draft? This clears the prompt, characters, and selected tags in this tab.'))return;
+function resetDraft(){
+ for(const k of Object.keys(model))delete model[k];
  Object.assign(model,draft());nextId=0;$('#ownTag').value='';$('#interaction').value='';
  write('');feedback();drawTop();drawSubject();drawFields();field.focus();
+}
+const resetButton=$('#resetPrompt'), presetButton=button('preset',savePreset,'ghost');
+resetButton.before(presetButton);
+presetButton.style.minWidth=resetButton.style.minWidth='64px';
+const ownForm=$('#ownTagForm'), ownSection=ownForm.closest('section');
+const group=make('details');group.open=true;
+group.append(make('summary','','tags & presets'));
+const ownTitle=$('#ownTagsTitle');ownTitle.replaceWith(group);
+group.append(ownTitle,ownForm);
+const presetTitle=make('h3','','presets'), presetList=make('div');
+presetTitle.style.marginTop='12px';group.append(presetTitle,presetList);
+let presetBusy=false;
+function presetTransaction(method,value){
+ return new Promise((resolve,reject)=>{
+  const t=db.transaction('avatarPrompts','readwrite');
+  t.objectStore('avatarPrompts')[method](value);
+  t.oncomplete=()=>resolve();t.onabort=()=>reject(t.error||new Error('storage aborted'));t.onerror=()=>reject(t.error||new Error('storage failed'));
+ });
+}
+function drawPresets(){
+ presetList.replaceChildren();
+ for(const p of avatarPresets){
+  const row=make('div','row');row.style.marginTop='6px';
+  const load=button(p.name||'unnamed preset',()=>{
+   if(presetBusy||!window.confirm('Load this preset? This replaces the current draft.'))return;
+   const data=clone(p.data||{}), saved=data.imageCreatorV3;
+   const next=saved?{...draft(),...saved,picker:''}:{...draft(),text:data.editedPrompt||data.scene||''};
+   if(!saved&&!next.text){feedback('legacy preset: no compatible prompt');return;}
+   for(const k of Object.keys(model))delete model[k];
+   Object.assign(model,next);nextId=Math.max(0,...model.cast.map(c=>Number(c.id)||0));
+   $('#interaction').value=model.together||'';write(model.text||'');drawTop();drawSubject();drawFields();feedback('preset loaded');
+  },'ghost');
+  load.style.flex='1';load.style.textAlign='left';
+  const remove=button('delete',async()=>{
+   if(presetBusy||!window.confirm('Delete this preset?'))return;
+   presetBusy=true;
+   try{await presetTransaction('delete',p.id);avatarPresets=avatarPresets.filter(x=>x.id!==p.id);drawPresets();feedback('preset deleted');}
+   catch(_){feedback('preset could not be deleted');}finally{presetBusy=false;}
+  },'ghost');row.append(load,remove);presetList.append(row);
+ }
+}
+async function savePreset(){
+ if(presetBusy)return;
+ if(!field.value.trim()&&!model.cast.length&&!Object.keys(model.values).length){feedback('prompt is empty');return;}
+ const name=window.prompt('Preset name');if(!name||!name.trim())return;
+ presetBusy=true;presetButton.disabled=true;resetButton.disabled=true;
+ const snapshot=clone(model);snapshot.text=field.value;snapshot.picker='';
+ const data=clone(storageRecord);delete data.id;delete data.type;data.imageCreatorV3=snapshot;
+ const preset={id:uid(),type:'preset',name:name.trim(),createdAt:now(),updatedAt:now(),data};
+ try{
+  await presetTransaction('put',preset);avatarPresets.push(preset);
+  if(host.isConnected&&avatarWorkspace===storageRecord){drawPresets();if(JSON.stringify(model)===JSON.stringify({...snapshot,picker:model.picker})&&field.value===snapshot.text){resetDraft();await flush();}feedback('preset saved');}
+ }catch(_){feedback('preset could not be saved');}
+ finally{presetBusy=false;presetButton.disabled=false;resetButton.disabled=false;}
+}
+resetButton.onclick=()=>{
+ if(presetBusy||!window.confirm('Reset this image draft? This clears the prompt, characters, and selected tags in this tab.'))return;
+ resetDraft();
 };
+drawPresets();
 $('#ownTagForm').onsubmit=e=>{
  e.preventDefault();
  const input=$('#ownTag');
