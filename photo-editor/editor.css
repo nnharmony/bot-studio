@@ -70,3 +70,20 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);
 .filter-actions .button{padding-inline:7px;min-height:28px}
 @media(max-width:799px){.app.has-image .options:has(.filter-strip,.filter-actions){max-height:clamp(100px,41dvh,186px)}}
 .filter-strip{padding-bottom:3px}
+
+/* Select a strip without putting any guide pixels into the exported image. */
+.stretch-band{position:absolute;inset:0;pointer-events:none;z-index:2;--handle-scale:1}
+.stretch-band[hidden]{display:none}
+.stretch-band::before{content:"";position:absolute;background:#cfabd32b;border:solid #e2c5e5;border-width:2px 0;box-shadow:0 0 2px #19161f88;inset:var(--band-start) 0 calc(100% - var(--band-end))}
+.stretch-band[data-axis=width]::before{border-width:0 2px;inset:0 calc(100% - var(--band-end)) 0 var(--band-start)}
+.stretch-edge{position:absolute;pointer-events:auto;touch-action:none;width:44px;height:44px;border:0;padding:0;background:transparent;color:#211724;left:50%;top:var(--band-start);transform:translate(-50%,-50%) scale(var(--handle-scale));cursor:ns-resize}
+.stretch-edge[data-edge=end]{top:var(--band-end)}
+.stretch-edge::before{content:"";display:block;width:25px;height:15px;margin:auto;border-radius:20px;background:#edd2ef;border:1px solid #49344b;box-shadow:0 1px 5px #0008}
+.stretch-edge::after{content:"";position:absolute;top:19px;left:16px;width:12px;height:4px;border-block:1px solid currentColor}
+.stretch-band[data-axis=width] .stretch-edge{top:50%;left:var(--band-start);transform:translate(-50%,-50%) scale(var(--handle-scale)) rotate(90deg);cursor:ew-resize}
+.stretch-band[data-axis=width] .stretch-edge[data-edge=end]{left:var(--band-end)}
+.stretch-edge:focus-visible::before{outline:2px solid white;outline-offset:3px}
+.stretch-band[data-axis=height] .stretch-edge{left:36%}
+.stretch-band[data-axis=height] .stretch-edge[data-edge=end]{left:64%}
+.stretch-band[data-axis=width] .stretch-edge{top:36%}
+.stretch-band[data-axis=width] .stretch-edge[data-edge=end]{top:64%}

@@ -15,6 +15,21 @@ const layer=(w=1,h=1)=>Object.assign(document.createElement('canvas'),{width:w,h
 let work=layer(), original=null, paintLayer=null, restoreLayer=null, mask=null, maskImage=null, name='image', zoom=1, panX=0,panY=0, showOriginal=false, showMask=false, fitScale=1, collapsed=mobileEditor.matches;
 let past=[],future=[], version=0, photoRequest=0, renderQueued=false, filterPreview=null, mode='liquify', tool='push', noticeTimer=0;
 let size=34, strength=45, softness=64, opacity=48, ink='#b6819d', paintBlend='source-over', activeBlend='source-over', wide=100,tall=100, filter=null, intensity=65, filterGroup='looks', stamp='', stampSize=24;
+let stretchMode='whole image', bandAxis='height', bandLo=.33, bandHi=.67, bandAmount=120, bandDrag=null;
+const bandOverlay=document.createElement('div');
+bandOverlay.className='stretch-band';
+bandOverlay.hidden=true;
+const bandEdges=['start','end'].map(edge=>{
+ const b=document.createElement('button');b.type='button';b.className='stretch-edge';b.dataset.edge=edge;
+ b.setAttribute('role','slider');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax','100');
+ b.onkeydown=e=>{
+  const delta={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+  if(delta===undefined)return;e.preventDefault();
+  moveBand(edge,(edge==='start'?bandLo:bandHi)+delta*(e.shiftKey?.05:.01));
+ };
+ bandOverlay.append(b);return b;
+});
+frame.append(bandOverlay);
 let favorites=loadLocal('image-editor:favorites',[]), saved=loadLocal('image-editor:filters',[]);
 const LIMIT=1600, HISTORY_BYTES=92000000;
 const modeNames=['liquify','transform','paint','filters','stamp'];
@@ -72,6 +87,7 @@ function position(){
  if(zoom===1){panX=panY=0}else{panX=clamp(panX,-maxX,maxX);panY=clamp(panY,-maxY,maxY)}
  frame.style.width=fw+'px';frame.style.height=fh+'px';frame.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';
  $('fit').textContent=zoom===1?'fit':Math.round(zoom*100)+'%';
+ syncBand();
 }
 function render(){
  if(!original)return;
@@ -105,7 +121,7 @@ function install(im,label){
  const scale=Math.min(1,LIMIT/Math.max(im.naturalWidth,im.naturalHeight));
  work=layer(Math.max(1,Math.round(im.naturalWidth*scale)),Math.max(1,Math.round(im.naturalHeight*scale)));ctx(work).drawImage(im,0,0,work.width,work.height);
  original=copyCanvas(work);restoreLayer=original;paintLayer=mask=maskImage=null;name=label.replace(/\.[^.]+$/,'')||'image';
- past=[];future=[];clearPreview();filter=null;intensity=65;showOriginal=showMask=false;activeBlend='source-over';version++;resetView();refresh();render();controls();
+ past=[];future=[];resetBand();clearPreview();filter=null;intensity=65;showOriginal=showMask=false;activeBlend='source-over';version++;resetView();refresh();render();controls();
  notify(scale<1?'Opened for testing at '+work.width+' × '+work.height+'.':'');
 }
 async function openFile(file){
@@ -194,8 +210,14 @@ view.addEventListener('pointerdown',e=>{
  if(!original||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});view.setPointerCapture(e.pointerId);
  if(pointers.size>=2){
-  if(stroke?.before)restoreSnap(stroke.before);stroke=null;pan=null;$('cursor').hidden=true;
+  if(stroke?.before)restoreSnap(stroke.before);stroke=null;pan=null;bandDrag=null;$('cursor').hidden=true;
   const [dist,x,y]=pMetrics();pinch={dist,x,y};return;
+ }
+ const edge=e.target.closest?.('.stretch-edge');
+ if(edge&&!bandOverlay.hidden){
+  edge.focus({preventScroll:true});
+  bandDrag={id:e.pointerId,edge:edge.dataset.edge,offset:bandFraction(e)-(edge.dataset.edge==='start'?bandLo:bandHi)};
+  return;
  }
  if(canDraw()&&e.target===canvas){
   if(tool==='eyedropper'){const [x,y]=imagePosition(e.clientX,e.clientY);paint(x,y);return}
@@ -210,11 +232,13 @@ view.addEventListener('pointermove',e=>{
   const [dist,x,y]=pMetrics(),r=stage.getBoundingClientRect();
   if(pinch.dist>2){panX+=x-pinch.x;panY+=y-pinch.y;changeZoom(zoom*dist/pinch.dist,x-r.left,y-r.top)}pinch={dist,x,y};return;
  }
+ if(bandDrag?.id===e.pointerId){moveBand(bandDrag.edge,bandFraction(e)-bandDrag.offset);return}
  if(stroke?.id===e.pointerId){drawStep(e.clientX,e.clientY);drawCursor(e.clientX,e.clientY)}
  if(pan?.id===e.pointerId){panX+=e.clientX-pan.x;panY+=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;position()}
 });
 function endPointer(e){
  pointers.delete(e.pointerId);
+ if(bandDrag?.id===e.pointerId)bandDrag=null;
  if(pinch){if(pointers.size<2)pinch=null;return}
  if(stroke?.id===e.pointerId){
   if(!stroke.started&&e.type==='pointerup'&&tool!=='push')drawStep(e.clientX,e.clientY,true);
@@ -226,6 +250,57 @@ function endPointer(e){
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(ev,endPointer);
 view.addEventListener('pointerleave',()=>{$('cursor').hidden=true});
 view.addEventListener('wheel',e=>{if(!original||!e.ctrlKey)return;e.preventDefault();const r=stage.getBoundingClientRect();changeZoom(zoom*Math.exp(-e.deltaY*.012),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+function resetBand(){bandLo=.33;bandHi=.67;bandAmount=120;bandDrag=null}
+function bandFraction(e){const [x,y]=imagePosition(e.clientX,e.clientY);return bandAxis==='height'?y/canvas.height:x/canvas.width}
+function moveBand(edge,value){
+ if(edge==='start')bandLo=clamp(value,0,bandHi-.07);
+ else bandHi=clamp(value,bandLo+.07,1);
+ syncBand();
+}
+function syncBand(){
+ bandOverlay.hidden=!original||showOriginal||mode!=='transform'||stretchMode!=='selected area';
+ if(bandOverlay.hidden)return;
+ const vertical=bandAxis==='height';
+ bandOverlay.dataset.axis=bandAxis;
+ bandOverlay.style.setProperty('--band-start',bandLo*100+'%');
+ bandOverlay.style.setProperty('--band-end',bandHi*100+'%');
+ bandOverlay.style.setProperty('--handle-scale',1/zoom);
+ bandEdges.forEach((b,i)=>{
+  b.setAttribute('aria-label',(vertical?['top','bottom']:['left','right'])[i]+' selection edge');
+  b.setAttribute('aria-orientation',vertical?'vertical':'horizontal');
+  b.setAttribute('aria-valuenow',String(Math.round((i?bandHi:bandLo)*100)));
+ });
+}
+function applyBand(){
+ if(!original||bandAmount===100)return;
+ const vertical=bandAxis==='height',ow=work.width,oh=work.height,len=vertical?oh:ow;
+ const a=clamp(Math.round(bandLo*len),0,len-1),b=clamp(Math.round(bandHi*len),a+1,len);
+ const span=b-a,next=Math.max(1,Math.round(span*bandAmount/100)),newLen=len-span+next;
+ if(span===next)return;
+ const w=vertical?ow:newLen,h=vertical?newLen:oh;
+ if(w>2400||h>2400||w*h>3600000){notify('Try a smaller stretch amount.');return}
+ clearPreview();
+ const old=snapshot();
+ function stretch(src){
+  const dst=layer(w,h),d=ctx(dst);
+  const strip=(from,size,to,out)=>{
+   if(!size)return;
+   if(vertical)d.drawImage(src,0,from,ow,size,0,to,ow,out);
+   else d.drawImage(src,from,0,size,oh,to,0,out,oh);
+  };
+  strip(0,a,0,a);strip(a,span,a,next);strip(b,len-b,a+next,len-b);
+  return dst;
+ }
+ work=stretch(work);restoreLayer=stretch(restoreLayer);
+ if(paintLayer)paintLayer=stretch(paintLayer);
+ if(mask){
+  const previous=mask,updated=new Uint8ClampedArray(w*h),source=i=>i<a?i:i<a+next?a+Math.floor((i-a)*span/next):i+span-next;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)updated[y*w+x]=vertical?previous[source(y)*ow+x]:previous[y*ow+source(x)];
+  mask=updated;maskImage=null;
+ }
+ bandLo=a/newLen;bandHi=(a+next)/newLen;bandAmount=100;showOriginal=false;
+ resetView();version++;remember(old);render();controls();
+}
 function transform(){
  if(!original||wide===100&&tall===100)return;
  clearPreview();
@@ -338,8 +413,16 @@ function controls(){
    tail.append(button(showMask?'hide protection':'show protection',()=>{showMask=!showMask;controls();redraw()}),button('clear mask',()=>{if(!mask)return;const old=snapshot();mask=null;maskImage=null;remember(old);controls();redraw()}));
   }
  }else if(mode==='transform'){
-  sliders.append(range('width',wide,v=>wide=v,30,170),range('height',tall,v=>tall=v,30,170));
-  tail.append(button('apply stretch',transform,'button accent'),button('reset sliders',()=>{wide=tall=100;controls()}));
+  panel.append(chips(['whole image','selected area'],stretchMode,v=>{stretchMode=v;showOriginal=false;controls();refresh();render()}));
+  if(stretchMode==='selected area'){
+   panel.append(chips(['height','width'],bandAxis,v=>{if(v!==bandAxis){bandAxis=v;resetBand()}controls();syncBand()}));
+   panel.append(el('p','muted-note','Drag the two guides. Only the area between them changes size.'));
+   sliders.append(range('stretch',bandAmount,v=>bandAmount=v,30,200));
+   tail.append(button('apply stretch',applyBand,'button accent'),button('reset selection',()=>{resetBand();controls();syncBand()}));
+  }else{
+   sliders.append(range('width',wide,v=>wide=v,30,170),range('height',tall,v=>tall=v,30,170));
+   tail.append(button('apply stretch',transform,'button accent'),button('reset sliders',()=>{wide=tall=100;controls()}));
+  }
  }else if(mode==='paint'){
   const col=el('input');col.type='color';col.value=ink;col.setAttribute('aria-label','brush color');col.oninput=()=>ink=col.value;
   const blend=el('select');blend.setAttribute('aria-label','blend mode');
