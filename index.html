@@ -248,7 +248,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-grid button[aria-current=page]{background:var(--soft);border-color:#90769a;color:var(--text)}
 .studio-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .studio-home-grid button{padding:7px 3px;min-height:38px;font-size:13px;border-radius:10px}
-.studio-home-grid button[data-create],.studio-home-grid button:is([data-nav="choose"],[data-nav="character-created"],[data-nav="character-all"]){background:#58405e;border-color:#746078}
+.studio-home-grid button[data-create]{background:#58405e;border-color:#746078}
 .studio-home-grid button[data-studio-avatar]{background:#66548a;border-color:#7a6a99}
 .studio-image-edit.button{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin-top:8px;padding:4px 9px;border-radius:8px;font-size:12px;background:transparent;text-decoration:none}
 .studio-image-edit svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -1354,7 +1354,7 @@ function studioEditProfile(field){
  document.body.append(dialog);dialog.showModal();form.elements.namedItem(field)?.focus();
 }
 function navHeader(){studioBar('creator studio')}
-async function go(v,id,tab,fromBack=false){await flush();const key=(v==='editor'||v==='identity')?cur?.id:undefined;if(!fromBack&&(viewName!==v||((v==='editor'||v==='identity')&&key!==id))){studioHistory.push([viewName,cur?.id,activeTab,studioAvatarMode]);if(studioHistory.length>40)studioHistory.shift()}cur=null;currentKind='';activeTab=tab||'write';viewName=v;navHeader();if(v==='catalog')renderCatalog();if(v==='choose')renderChoose();if(v==='character-created'||v==='character-all')renderCharacterWork(v==='character-created'?'created':'all');if(v==='style')renderStyleWorkspace();if(v==='identities')renderVault();if(v==='editor'){cur=projects.find(p=>p.id===id)||null;currentKind='project';if(cur)renderEditor();else renderCatalog()}if(v==='identity'){cur=identities.find(p=>p.id===id)||null;currentKind='identity';if(cur)renderIdentity();else renderVault()}if(v==='data')renderData();if(v==='avatarhub')renderAvatarHub();if(v==='library')await renderLibrary();else libRelease();scrollTo({top:0,behavior:'instant'})}
+async function go(v,id,tab,fromBack=false){await flush();const key=(v==='editor'||v==='identity')?cur?.id:undefined;if(!fromBack&&(viewName!==v||((v==='editor'||v==='identity')&&key!==id))){studioHistory.push([viewName,cur?.id,activeTab,studioAvatarMode]);if(studioHistory.length>40)studioHistory.shift()}cur=null;currentKind='';activeTab=tab||'write';viewName=v;navHeader();if(v==='catalog')renderCatalog();if(v==='style')renderStyleWorkspace();if(v==='identities')renderVault();if(v==='editor'){cur=projects.find(p=>p.id===id)||null;currentKind='project';if(cur)renderEditor();else renderCatalog()}if(v==='identity'){cur=identities.find(p=>p.id===id)||null;currentKind='identity';if(cur)renderIdentity();else renderVault()}if(v==='data')renderData();if(v==='avatarhub')renderAvatarHub();if(v==='library')await renderLibrary();else libRelease();scrollTo({top:0,behavior:'instant'})}
 function bindHeaderBack(label){studioBar(label)}
 function avatarFor(p){return p.avatars?.main||p.identityIds?.map(id=>identities.find(x=>x.id===id)?.avatars?.main).find(Boolean)||null}
 function imageBox(src,icon='👤'){return src?`<img src="${src}" alt="Character avatar" loading="lazy">`:`<span class="placeholder" aria-hidden="true">${icon}</span>`}
@@ -1397,16 +1397,9 @@ function studioHomeList(rows,mode){
 }
 function updateCatalogList(){
  const host=$('#catalogResults');if(host)host.innerHTML=studioHomeList(studioHomeProjects(studioHomeMode),studioHomeMode);
- const workspace=$('#studioWorkResults');if(workspace){const mode=workspace.dataset.workMode;workspace.innerHTML=studioHomeList(studioHomeProjects(mode,projects,''),mode);}
 }
-function renderCharacterWork(mode){
- studioBar('character creation');
- root.innerHTML='<section class="studio-home-shelf"><h1 class="studio-home-title">character creation</h1>'+studioCharacterWorkButtons(mode)+'<div id="studioWorkResults" data-work-mode="'+mode+'"></div></section>';
- updateCatalogList();
-}
-function studioCharacterWorkButtons(mode=''){
- const labels=[['new','choose'],['created','character-created'],['all','character-all']];
- return '<div class="studio-home-grid" role="group" aria-label="character creation">'+labels.map(([label,nav])=>'<button type="button" class="button" data-nav="'+nav+'"'+(mode===label?' aria-current="page"':'')+'>'+label+'</button>').join('')+'</div>';
+function studioCharacterWorkButtons(){
+ return '<div class="studio-home-grid" role="group" aria-label="character creation">'+kinds.map(type=>'<button type="button" class="button" data-create="'+type+'">'+type.toLowerCase()+'</button>').join('')+'</div>';
 }
 function renderStyleWorkspace(){
  studioBar('style');
@@ -1438,7 +1431,6 @@ root.addEventListener('submit',async e=>{
  e.preventDefault();const values=new FormData(form),kind=values.get('kind');if(!studioWorkKinds.includes(kind))return;
  try{await studioSaveWork(id,{kind,note:String(values.get('note')||'').trim()});}catch(_){toast('Update kon niet worden opgeslagen.')}
 });
-function renderChoose(){bindHeaderBack('Create new','catalog');root.innerHTML=`<p class="eyebrow">💟 New creation</p><h1>Wat wil je maken?</h1><p class="hint">Je kunt meteen opslaan, ook met lege tekstvelden.</p><div class="modegrid"><button class="mode" data-create="Regular">🖤 Regular<span>Gewone bot met eigen verhaal, user role en dialogen.</span></button><button class="mode" data-create="Theme">💟 Theme<span>Extra plek voor thema-vereisten en user role.</span></button><button class="mode" data-create="Multi">👥 Multi<span>Meerdere personages en gezamenlijke background.</span></button></div><div class="section soft"><p class="hint" style="margin:0">Alle creaties komen in dezelfde catalogus. Je kunt hun type later nog wijzigen.</p></div>`}
 function renderEditor(){viewName='editor';bindHeaderBack('character editor','catalog');if(!cur.dialogue?.length)cur.dialogue=[{id:uid(),label:'',text:''}];cur.limits=cur.limits||{};cur.avatars=cur.avatars||{main:null,spicy:null,reserve:null};cur.identityIds=cur.identityIds||[];cur.relations=cur.relations||{};
 let title=cur.name||cur.title||'Untitled character';root.innerHTML=`<div class="editorheading"><div class="edavatar">${imageBox(avatarFor(cur))}</div><div class="edtitle"><p class="eyebrow" style="margin-bottom:4px">${esc(cur.type)} · ${esc(cur.status)}</p><h1>${esc(title)}</h1><p class="hint">Laatste wijziging: ${date(cur.updatedAt)}</p></div></div><nav class="tabs" aria-label="Editor tabs">${[['write','Story'],...(cur.type==='Theme'?[['theme','Theme']]:[]),['background','Background'],['tags','Tags'],['dialogue','Dialogue'],['avatars','Image'],['other','Other'],['cid','CID & links']].map(([id,l])=>`<button class="tab ${activeTab===id?'active':''}" data-tab="${id}">${l}</button>`).join('')}</nav><div id="tabbody">${editorTab()}</div>`;setFlag('✓ opgeslagen',true);refreshCounts();studioDockFor([...root.querySelectorAll('input,textarea')].find(historyKey));refreshHistoryButtons()}
 function editorTab(){if(activeTab==='write')return writeTab();if(activeTab==='background')return fieldsFor(['background']);if(activeTab==='tags')return tagsTab();if(activeTab==='theme')return themeTab();if(activeTab==='other')return otherTab();if(activeTab==='cid')return cidTab();if(activeTab==='dialogue')return dialogueTab();if(activeTab==='cast')return castTab();if(activeTab==='avatars')return avatarTab();if(activeTab==='versions')return versionsTab();return ''}
