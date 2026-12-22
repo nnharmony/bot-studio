@@ -351,8 +351,8 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-thumbs .studio-home-thumb{width:100%;height:auto;aspect-ratio:4/5;border-radius:0;font-size:24px}
 .studio-home-thumbs .studio-home-thumb img{display:block;width:100%;height:100%;min-height:0}
 .studio-home-thumbs .studio-home-open>span:last-child{padding:6px 8px 0;min-width:0;overflow-wrap:anywhere}
-.studio-draft-delete{flex:none;padding:3px 8px;min-height:36px;font-size:12px}
-.studio-home-thumbs .studio-draft-delete{margin-inline:8px}
+.studio-home-draft-main{position:relative;flex:1;min-width:0}.studio-home-draft-main .studio-home-open{width:100%}.studio-home-draft-main .studio-home-open small{display:flex;align-items:center;min-height:32px;padding-inline-end:36px}.studio-home-draft-main .studio-draft-delete{position:absolute;inset:auto 0 2px auto;display:grid;place-items:center;width:34px;height:32px;min-height:0;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);box-shadow:none}.studio-home-draft-main .studio-draft-delete svg{width:14px;height:14px}.studio-home-draft-main .studio-draft-delete:hover,.studio-home-draft-main .studio-draft-delete:focus-visible{background:var(--panel);color:var(--text)}.studio-home-thumbs .studio-home-draft-main{flex:0 0 100%;width:100%}.studio-home-thumbs .studio-home-draft-main .studio-draft-delete{inset-inline-end:3px;bottom:0}
+
 #toast button{margin-inline-start:9px}
 .studio-home-thumbs .studio-update-disclosure{min-width:0;margin-inline-start:8px}
 .studio-home-thumbs .studio-update-disclosure[open]{margin-inline:8px;flex-basis:calc(100% - 16px)}
@@ -1459,10 +1459,12 @@ function studioHomeList(rows,mode){
    const id=esc(p.id), title=studioProjectTitle(p), src=avatarFor(p), type=String(p.type||'regular').toLowerCase(), k=studioWorkKind(p), canMark=studioCreated(p)||!!k;
    const thumb=src?'<img loading="lazy" decoding="async" alt="" src="'+esc(src)+'">':esc(title.slice(0,1));
    const description=(mode==='update'&&k?'<span class="studio-update-label">'+esc(studioWorkLabel(k))+(p.studioUpdate?.note?' · '+esc(p.studioUpdate.note):'')+'</span>':'');
-   return '<li class="studio-home-item"><div class="studio-home-itemline"><button class="studio-home-open" type="button" data-open-project="'+id+'"><span class="studio-home-thumb" aria-hidden="true">'+thumb+'</span><span><strong>'+esc(title)+'</strong><small>'+esc(type)+(mode==='new'?' · '+esc(String(p.status||'idea').toLowerCase()):'')+'</small>'+description+'</span></button>'+
+   const draft=studioDraftCanDelete(p);
+   const draftDelete=draft?'<button type="button" class="studio-draft-delete" data-delete-studio-draft="'+id+'" aria-label="Delete '+esc(title)+'" title="Delete draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>':'';
+   return '<li class="studio-home-item"><div class="studio-home-itemline">'+(draft?'<div class="studio-home-draft-main">':'')+'<button class="studio-home-open" type="button" data-open-project="'+id+'"><span class="studio-home-thumb" aria-hidden="true">'+thumb+'</span><span><strong>'+esc(title)+'</strong><small>'+esc(type)+(mode==='new'||draft?' · '+esc(String(p.status||'idea').toLowerCase()):'')+'</small>'+(draft?'':description)+'</span></button>'+(draft?draftDelete+'</div>'+description:'')+
    (canMark?'<details class="studio-update-disclosure"><summary>'+esc(mode==='update'?'bewerk':studioWorkLabel(k)||'mark for update')+'</summary>'+studioWorkForm(p)+'</details>':'')+
    (mode==='update'?'<button type="button" class="ghost tiny" data-studio-done="'+id+'" aria-label="markeer update als klaar">✓</button>':'')+
-   (studioDraftCanDelete(p)?'<button type="button" class="ghost studio-draft-delete" data-delete-studio-draft="'+id+'" aria-label="Delete '+esc(title)+'">delete</button>':'')+'</div></li>';
+   '</div></li>';
  }).join('')+'</ul>';
 }
 function updateCatalogList(){
