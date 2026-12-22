@@ -210,8 +210,17 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 
 .studio-writing-dock{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--studio-keyboard, 0px) + 6px + env(safe-area-inset-bottom, 0px));width:min(720px,calc(100% - 20px));padding:5px 8px;background:var(--panel2);border:1px solid #66566d;border-radius:12px;box-shadow:0 5px 18px #0007;}
 .studio-writing-dock[data-search-open]{max-height:var(--studio-dock-limit,55dvh);overflow-y:auto;overscroll-behavior:contain}
-.studio-writing-dock .dock-actions{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
-.studio-writing-dock .dock-actions button{min-height:36px;padding:4px clamp(4px,1.4vw,8px);font-size:12px;flex-shrink:0}
+.studio-writing-dock .dock-actions{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.studio-writing-dock .dock-actions>button{display:grid;place-items:center;min-width:0;width:100%;height:44px;min-height:44px;padding:0 2px;font-size:13px;font-weight:600;white-space:nowrap}
+.studio-writing-dock .dock-actions>.find-open{grid-auto-flow:row;align-content:center;gap:1px;color:var(--text);border-color:#90769a;font-size:11px;line-height:1.05}
+.studio-writing-dock .dock-actions>.find-open svg{display:block;width:17px;height:17px;pointer-events:none}
+.studio-writing-dock .dock-actions>.find-open[aria-expanded=true]{background:var(--soft)}
+@media(max-width:480px){
+ .studio-writing-dock .dock-actions{grid-template-columns:repeat(10,minmax(0,1fr))}
+ .studio-writing-dock .dock-actions>button{grid-column:span 2}
+ .studio-writing-dock .dock-actions>button:nth-child(6){grid-column:2 / span 2}
+ #tabbody:has(~ .studio-writing-dock){padding-bottom:44px}
+}
 .studio-writing-dock .dock-field{display:block;color:var(--muted);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;line-height:1.35;padding:0 3px 4px}
 .studio-writing-dock .find-panel{margin:0 0 5px;padding:6px;border-color:var(--line)}
 .studio-writing-dock .find-primary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
@@ -224,8 +233,6 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-writing-dock .writer-more-row,.studio-writing-dock .writer-symbols{display:flex;flex-wrap:wrap;gap:4px;padding-top:5px}
 .studio-writing-dock .writer-more-row button,.studio-writing-dock .writer-symbols button{min-height:34px;padding:4px 8px;font-size:12px}
 .studio-writing-dock .writer-symbols button{min-width:36px;font-size:15px}
-.studio-writing-dock .dock-actions .writer-more-toggle{position:sticky;right:0;margin-left:auto;background:var(--panel2)}
-@media(max-width:390px){.studio-writing-dock .dock-actions{gap:3px}.studio-writing-dock .dock-actions button{padding-inline:4px}}
 .writer-tool-dialog{width:min(420px,calc(100% - 24px));max-height:80dvh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px}
 .writer-tool-dialog::backdrop{background:#0009}
 .writer-tool-dialog h2{margin:0}
@@ -1635,7 +1642,7 @@ function studioDockFor(el){
  dock.removeAttribute('data-search-open');dock.dataset.target=el.id;
  const title=el.labels?.[0]?.textContent?.trim()||el.getAttribute('aria-label')||(el.dataset.themekey==='text'?'Theme text':el.dataset.relationfield||el.dataset.prop||'Text');
  const t=esc(el.id);
- dock.innerHTML=findPanelHtml(el.id)+writerMoreHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><button type="button" class="button find-open" data-findaction="toggle" data-target="'+t+'" aria-label="Find &amp; replace" aria-expanded="false">⌕</button><button type="button" class="button edit-history" data-undo="'+t+'" aria-label="Undo: laatste bewerking in dit veld">&lt;</button><button type="button" class="button edit-history" data-redo="'+t+'" aria-label="Redo: bewerking opnieuw uitvoeren">&gt;</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“”</button><button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">**</button><button type="button" class="button" data-dockcopy="'+t+'">copy</button><button type="button" class="button writer-more-toggle" data-writer-more="toggle" data-target="'+t+'" aria-label="extra tools" aria-expanded="false">•••</button></div>';
+ dock.innerHTML=findPanelHtml(el.id)+writerMoreHtml(el.id)+'<span class="dock-field">'+esc(title)+'</span><div class="dock-actions"><button type="button" class="button find-open" data-findaction="toggle" data-target="'+t+'" aria-label="Search (find &amp; replace)" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 4.6 4.6"/></svg><span>search</span></button><button type="button" class="button edit-history" data-undo="'+t+'" aria-label="Undo: laatste bewerking in dit veld">&lt;</button><button type="button" class="button edit-history" data-redo="'+t+'" aria-label="Redo: bewerking opnieuw uitvoeren">&gt;</button><button type="button" class="button" data-insert-token="{char}" data-target="'+t+'">{char}</button><button type="button" class="button" data-insert-token="{user}" data-target="'+t+'">{user}</button><button type="button" class="button" data-format="quote" data-target="'+t+'" aria-label="Quotation marks">“”</button><button type="button" class="button" data-format="asterisk" data-target="'+t+'" aria-label="Asterisks">**</button><button type="button" class="button" data-dockcopy="'+t+'">copy</button><button type="button" class="button writer-more-toggle" data-writer-more="toggle" data-target="'+t+'" aria-label="extra tools" aria-expanded="false">•••</button></div>';
  const state=findStateFor(el),panel=dock.querySelector('.find-panel');
  panel.querySelector('[data-findterm]').value=state.term;
  panel.querySelector('[data-findreplacement]').value=state.replacement;
@@ -1660,7 +1667,11 @@ function applyEditState(el,state){el.value=state.value;try{el.focus({preventScro
 function editUndoRedo(el,direction){const h=historyOf(el);if(!h)return;const from=direction==='undo'?h.undo:h.redo,to=direction==='undo'?h.redo:h.undo;if(!from.length)return;const prior=editState(el),state=from.pop();to.push(prior);h.lastAt=0;h.lastKind='';applyEditState(el,state);refreshHistoryButtons()}
 function findStateFor(el){const key=historyKey(el);if(!key)return null;if(!editorFinds.has(key))editorFinds.set(key,{term:'',replacement:'',caseSensitive:false,index:-1});return editorFinds.get(key)}
 function findMatches(text,term,caseSensitive){if(!term)return [];const src=caseSensitive?text:text.toLowerCase(),needle=caseSensitive?term:term.toLowerCase();if(!needle)return [];const found=[];let from=0,pos;while((pos=src.indexOf(needle,from))!==-1&&found.length<10000){found.push({start:pos,end:pos+term.length});from=pos+Math.max(1,term.length)}return found}
-function refreshFindPanel(el){if(!el)return;const state=findStateFor(el),label=root.querySelector(`[data-findstatus="${el.id}"]`);if(!state||!label)return;const found=findMatches(el.value,state.term,state.caseSensitive);if(!state.term)label.textContent='Typ een zoekterm';else if(!found.length)label.textContent='Geen resultaten in dit tekstveld';else label.textContent=state.index>=0&&state.index<found.length?`${state.index+1} / ${found.length} gevonden`:`${found.length} gevonden · Next om te selecteren`;}
+function studioFindScope(el){
+ const dock=root.querySelector('.studio-writing-dock');
+ return dock?.dataset.target===el.id?dock:root;
+}
+function refreshFindPanel(el){if(!el)return;const state=findStateFor(el),label=studioFindScope(el).querySelector(`[data-findstatus="${CSS.escape(el.id)}"]`);if(!state||!label)return;const found=findMatches(el.value,state.term,state.caseSensitive);if(!state.term)label.textContent='Typ een zoekterm';else if(!found.length)label.textContent='Geen resultaten in dit tekstveld';else label.textContent=state.index>=0&&state.index<found.length?`${state.index+1} / ${found.length} gevonden`:`${found.length} gevonden · Next om te selecteren`;}
 function selectFindMatch(el,idx,found){
  if(!found.length)return;
  const state=findStateFor(el),m=found[idx],selection=state.term;
@@ -1695,9 +1706,9 @@ function studioShowMatch(el,m,dock){
  }
 }
 function editReplace(el,start,end,newText){saveEditUndo(el);el.setRangeText(newText,start,end,'end');el.dispatchEvent(new Event('input',{bubbles:true}));refreshFindPanel(el);}
-function findCommand(el,action){if(!el)return;const panel=root.querySelector(`[data-findpanel="${el.id}"]`),state=findStateFor(el);if(!panel||!state)return;
- if(action==='toggle'){panel.hidden=!panel.hidden;panel.closest('.studio-writing-dock')?.toggleAttribute('data-search-open',!panel.hidden);root.querySelector(`[data-findaction="toggle"][data-target="${el.id}"]`)?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){const selected=el.value.slice(el.selectionStart||0,el.selectionEnd||0);if(selected&&selected.length<=100&&!selected.includes('\n')&&!state.term){state.term=selected;panel.querySelector('[data-findterm]').value=selected}refreshFindPanel(el);panel.querySelector('[data-findterm]')?.focus()}return}
- if(action==='close'){panel.hidden=true;panel.closest('.studio-writing-dock')?.removeAttribute('data-search-open');root.querySelector(`[data-findaction="toggle"][data-target="${el.id}"]`)?.setAttribute('aria-expanded','false');return}
+function findCommand(el,action){if(!el)return;const scope=studioFindScope(el),key=CSS.escape(el.id),panel=scope.querySelector(`[data-findpanel="${key}"]`),state=findStateFor(el);if(!panel||!state)return;
+ if(action==='toggle'){panel.hidden=!panel.hidden;panel.closest('.studio-writing-dock')?.toggleAttribute('data-search-open',!panel.hidden);scope.querySelector(`[data-findaction="toggle"][data-target="${key}"]`)?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){const selected=el.value.slice(el.selectionStart||0,el.selectionEnd||0);if(selected&&selected.length<=100&&!selected.includes('\n')&&!state.term){state.term=selected;panel.querySelector('[data-findterm]').value=selected}refreshFindPanel(el);panel.querySelector('[data-findterm]')?.focus()}return}
+ if(action==='close'){panel.hidden=true;panel.closest('.studio-writing-dock')?.removeAttribute('data-search-open');scope.querySelector(`[data-findaction="toggle"][data-target="${key}"]`)?.setAttribute('aria-expanded','false');return}
  const found=findMatches(el.value,state.term,state.caseSensitive);
  if(!state.term){toast('Vul eerst een zoekterm in');panel.querySelector('[data-findterm]')?.focus();return}
  if(!found.length){toast('Geen treffers in dit veld');refreshFindPanel(el);return}
