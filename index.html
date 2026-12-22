@@ -243,6 +243,9 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-links a{display:inline-flex;align-items:center;text-decoration:none}
 .studio-home-shelf{margin:0 0 11px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
 .studio-home-shelf h2{margin:0 0 8px;font-size:15px;font-weight:700}
+.studio-avatar-shelf h2{font-size:19px;color:var(--pink);margin-bottom:3px}
+.studio-avatar-shelf h3{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--muted)}
+.studio-home-grid button[aria-current=page]{background:var(--soft);border-color:#90769a;color:var(--text)}
 .studio-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .studio-home-grid button{padding:7px 3px;min-height:38px;font-size:13px;border-radius:10px}
 .studio-home-grid button[data-create]{background:#58405e;border-color:#746078}
@@ -1343,7 +1346,7 @@ function studioEditProfile(field){
  document.body.append(dialog);dialog.showModal();form.elements.namedItem(field)?.focus();
 }
 function navHeader(){studioBar('creator studio')}
-async function go(v,id,tab,fromBack=false){await flush();const key=(v==='editor'||v==='identity')?cur?.id:undefined;if(!fromBack&&(viewName!==v||((v==='editor'||v==='identity')&&key!==id))){studioHistory.push([viewName,cur?.id,activeTab,studioAvatarMode]);if(studioHistory.length>40)studioHistory.shift()}cur=null;currentKind='';activeTab=tab||'write';viewName=v;navHeader();if(v==='catalog')renderCatalog();if(v==='choose')renderChoose();if(v==='identities')renderVault();if(v==='editor'){cur=projects.find(p=>p.id===id)||null;currentKind='project';if(cur)renderEditor();else renderCatalog()}if(v==='identity'){cur=identities.find(p=>p.id===id)||null;currentKind='identity';if(cur)renderIdentity();else renderVault()}if(v==='data')renderData();if(v==='avatarhub')renderAvatarHub();if(v==='library')await renderLibrary();else libRelease();scrollTo({top:0,behavior:'instant'})}
+async function go(v,id,tab,fromBack=false){await flush();const key=(v==='editor'||v==='identity')?cur?.id:undefined;if(!fromBack&&(viewName!==v||((v==='editor'||v==='identity')&&key!==id))){studioHistory.push([viewName,cur?.id,activeTab,studioAvatarMode]);if(studioHistory.length>40)studioHistory.shift()}cur=null;currentKind='';activeTab=tab||'write';viewName=v;navHeader();if(v==='catalog')renderCatalog();if(v==='choose')renderChoose();if(v==='character-created'||v==='character-all')renderCharacterWork(v==='character-created'?'created':'all');if(v==='style')renderStyleWorkspace();if(v==='identities')renderVault();if(v==='editor'){cur=projects.find(p=>p.id===id)||null;currentKind='project';if(cur)renderEditor();else renderCatalog()}if(v==='identity'){cur=identities.find(p=>p.id===id)||null;currentKind='identity';if(cur)renderIdentity();else renderVault()}if(v==='data')renderData();if(v==='avatarhub')renderAvatarHub();if(v==='library')await renderLibrary();else libRelease();scrollTo({top:0,behavior:'instant'})}
 function bindHeaderBack(label){studioBar(label)}
 function avatarFor(p){return p.avatars?.main||p.identityIds?.map(id=>identities.find(x=>x.id===id)?.avatars?.main).find(Boolean)||null}
 function imageBox(src,icon='👤'){return src?`<img src="${src}" alt="Character avatar" loading="lazy">`:`<span class="placeholder" aria-hidden="true">${icon}</span>`}
@@ -1386,16 +1389,30 @@ function studioHomeList(rows,mode){
 }
 function updateCatalogList(){
  const host=$('#catalogResults');if(host)host.innerHTML=studioHomeList(studioHomeProjects(studioHomeMode),studioHomeMode);
+ const workspace=$('#studioWorkResults');if(workspace){const mode=workspace.dataset.workMode;workspace.innerHTML=studioHomeList(studioHomeProjects(mode,projects,''),mode);}
+}
+function renderCharacterWork(mode){
+ studioBar('character creation');
+ root.innerHTML='<section class="studio-home-shelf"><h1 class="studio-home-title">character creation</h1>'+studioCharacterWorkButtons(mode)+'<div id="studioWorkResults" data-work-mode="'+mode+'"></div></section>';
+ updateCatalogList();
+}
+function studioCharacterWorkButtons(mode=''){
+ const labels=[['new','choose'],['created','character-created'],['all','character-all']];
+ return '<div class="studio-home-grid" role="group" aria-label="character creation">'+labels.map(([label,nav])=>'<button type="button" class="button" data-nav="'+nav+'"'+(mode===label?' aria-current="page"':'')+'>'+label+'</button>').join('')+'</div>';
+}
+function renderStyleWorkspace(){
+ studioBar('style');
+ root.innerHTML='<section class="studio-home-shelf"><h1 class="studio-home-title">style</h1><p class="hint">A place for visual references. This workspace is not built yet.</p></section>';
 }
 function renderCatalog(){
  viewName='catalog';currentKind='';if(moreObserver){moreObserver.disconnect();moreObserver=null}
  studioBar('');
- const chips=(labels,attr)=>'<div class="studio-home-grid">'+labels.map(label=>'<button type="button" class="button" '+attr+'="'+esc(label)+'">'+esc(label.toLowerCase())+'</button>').join('')+'</div>';
  const archive=studioHomeProjects('archive',projects,'');
+ const images=[['style','style'],['library','library'],['editor','edit'],['portrait','portrait'],['scene','scene'],['casual','casual']];
  root.innerHTML=studioProfileHTML()+
-   '<section class="studio-home-shelf"><h2>character creation</h2>'+chips(['Regular','Theme','Multi'],'data-create')+'</section>'+
-   '<section class="studio-home-shelf"><h2>image creation</h2>'+'<div class="studio-home-grid">'+studioImageButtons()+'</div></section>'+
-   '<section class="studio-home-shelf"><div class="studio-collection-heading"><h2>collection</h2><div class="studio-view-toggle" role="group" aria-label="collection view">'+['list','thumbs'].map(v=>'<button type="button" class="button" data-studio-view="'+v+'" aria-pressed="'+(studioCollectionView===v)+'">'+v+'</button>').join('')+'</div></div><div class="studio-home-grid" role="group" aria-label="collection">'+studioCollectionModes.map(k=>'<button type="button" class="button" data-studio-collection="'+k+'" aria-pressed="'+(studioHomeMode===k)+'">'+k+'</button>').join('')+'</div><input class="studio-home-search" type="search" id="search" placeholder="zoek character…" value="'+esc(search)+'" aria-label="zoek character"><div id="catalogResults"></div>'+
+   '<section class="studio-home-shelf studio-avatar-shelf"><h2>avatar studio</h2><h3>image creation</h3><div class="studio-home-grid" role="group" aria-label="image creation">'+images.map(([label,page])=>'<button type="button" class="button" data-studio-image-page="'+page+'">'+label+'</button>').join('')+'</div></section>'+
+   '<section class="studio-home-shelf"><h2>character creation</h2>'+studioCharacterWorkButtons()+'</section>'+
+   '<section class="studio-home-shelf"><div class="studio-collection-heading"><h2>character collection</h2><div class="studio-view-toggle" role="group" aria-label="collection view">'+['list','thumbs'].map(v=>'<button type="button" class="button" data-studio-view="'+v+'" aria-pressed="'+(studioCollectionView===v)+'">'+v+'</button>').join('')+'</div></div><div class="studio-home-grid" role="group" aria-label="collection">'+studioCollectionModes.map(k=>'<button type="button" class="button" data-studio-collection="'+k+'" aria-pressed="'+(studioHomeMode===k)+'">'+k+'</button>').join('')+'</div><input class="studio-home-search" type="search" id="search" placeholder="zoek character…" value="'+esc(search)+'" aria-label="zoek character"><div id="catalogResults"></div>'+
    (archive.length?'<details class="studio-home-archive"><summary>archived · '+archive.length+'</summary>'+studioHomeList(archive,'archive')+'</details>':'')+'</section>';
  updateCatalogList();
 }
@@ -1709,9 +1726,10 @@ if(d.imageCarry&&viewName==='avatarhub'){
  const i=avatarIdentity();if(i)await imageSwitchMode(d.imageCarry,i);return;
 }
 if(d.studioImagePage){
+ if(d.studioImagePage==='style'){await go('style');return}
  if(d.studioImagePage==='library'){await go('library');return}
  if(d.studioImagePage==='edit'){await studioOpenPhotoEdit(e.target.closest('[data-studio-image-page]'));return}
- await imageSwitchMode(d.studioImagePage==='photo'?studioPhotoMode:'portrait');return;
+ await imageSwitchMode(d.studioImagePage==='photo'?studioPhotoMode:d.studioImagePage);return;
 }
 if(d.studioAvatar&&Object.prototype.hasOwnProperty.call(studioImageDraftIds,d.studioAvatar)){
  await imageSwitchMode(d.studioAvatar);return;
