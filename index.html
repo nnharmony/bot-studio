@@ -209,7 +209,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .editorheading{display:none!important}.appbar{gap:6px!important;padding:6px 0!important;margin-bottom:8px!important}.appbar .iconbtn{width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;font-size:16px!important}.appbar .brand{font-size:15px!important;flex:1}.appbar .headsub{font-size:10px!important}.tabs{margin:4px 0 12px!important}.tabs .tab{padding:5px 2px!important;min-height:32px!important}.field{margin-bottom:12px!important}.field[data-field] .limitbox input{display:none}.field[data-field="greeting"] textarea{min-height:85dvh!important}.field[data-field="background"] textarea{min-height:90dvh!important}.field[data-field="introduction"] textarea{min-height:64px!important}.field[data-field] .textactions{margin-top:0!important;padding:3px 5px!important;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px}.field[data-field] textarea,.field[data-field] input[data-prop]{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}.field[data-field] .textactions button{background:transparent!important;border:0!important;min-height:30px!important;padding:3px 6px!important}.field[data-field] .fieldtop{margin-bottom:4px!important}
 
 .studio-writing-dock{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--studio-keyboard,0px) + 2px);width:min(410px,calc(100% - 12px));padding:2px 3px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}.studio-writing-dock[hidden]{display:none!important}.studio-writing-dock[data-search-open]{max-height:var(--studio-dock-limit,55dvh);overflow-y:auto;overscroll-behavior:contain}.studio-writing-dock .dock-actions{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}.studio-writing-dock .dock-actions>button{display:grid;place-items:center;min-width:0;width:100%;height:auto;min-height:0;aspect-ratio:1;padding:0;border:1px solid #a47796;border-radius:50%;background:none;color:var(--text);font-size:clamp(10px,2.7vw,13px);font-weight:600;white-space:nowrap}.studio-writing-dock .dock-actions>button:disabled{color:var(--muted);opacity:.63}.studio-writing-dock .dock-actions>button:focus-visible,.studio-writing-dock .dock-actions>.find-open[aria-expanded=true]{background:var(--soft)}.studio-writing-dock .dock-actions svg{display:block;width:16px;height:16px;pointer-events:none}
-#view:has(>.studio-writing-dock:not([hidden])){padding-bottom:calc(var(--studio-keyboard,0px) + var(--studio-bar-height,42px) + 14px)}
+#view:has(>.studio-writing-dock:not([hidden])){padding-bottom:calc(var(--studio-keyboard-size,0px) + var(--studio-bar-height,42px) + 14px)}
 #view textarea[data-studio-writing-active]{min-height:0!important;max-height:var(--studio-writing-height,none)!important;overflow-y:auto!important}
 .studio-writing-dock .find-panel{margin:0 0 5px;padding:6px;border-color:var(--line)}
 .studio-writing-dock .find-primary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
@@ -246,8 +246,6 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-links a{display:inline-flex;align-items:center;text-decoration:none}
 .studio-home-shelf{margin:0 0 11px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
 .studio-home-shelf h2{margin:0 0 8px;font-size:15px;font-weight:700}
-.studio-avatar-shelf h2{font-size:19px;color:var(--pink);margin-bottom:3px}
-.studio-avatar-shelf h3{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--muted)}
 .studio-home-grid button[aria-current=page]{background:var(--soft);border-color:#90769a;color:var(--text)}
 .studio-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .studio-home-grid button{padding:7px 3px;min-height:38px;font-size:13px;border-radius:10px}
@@ -296,9 +294,6 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .image-hub-top{margin:0 0 11px}
 .image-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .image-hub-top>p{margin:0 0 9px}
-.image-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.image-mode-tabs button{font-size:13px;min-height:36px;padding:4px}
-.image-mode-tabs button[aria-pressed=true]{background:#66548a;border-color:#8777a3;color:#fff}
 .image-hub-v2 .ap-sheet,.image-hub-v2 .ap-output-section{margin:0 0 7px;padding:10px 11px;border-radius:11px;box-shadow:none;background:var(--panel)}
 .image-hub-v2 [hidden]{display:none!important}
 .image-draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -374,8 +369,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 </style>
 <style>
 .studio-home-grid [data-studio-image-page]{background:#66548a;border-color:#7a6a99}
-.studio-photo-variants{display:flex;gap:6px;justify-content:center;margin-top:8px}
-.studio-photo-variants button[aria-pressed=true]{border-color:#9c85bd;background:#40334e;color:#f6efff}
+.studio-home-grid [data-studio-image-page][aria-current=page]{background:#493960;border-color:#b89bcc;box-shadow:inset 0 -2px #a887b5}
 #studioPhotoEdit{position:fixed;inset:0 auto auto 50%;transform:translateX(-50%);margin:0;padding:0;border:0;width:min(100%,1080px);max-width:100%;height:100vh;height:100dvh;max-height:none;overflow:hidden;background:#19161f;color:#f7f3ff}
 #studioPhotoEdit[open]{display:flex;flex-direction:column}
 #studioPhotoEdit::backdrop{background:#19161f}
@@ -454,10 +448,8 @@ const studioImageDraftIds=Object.freeze({
 });
 let studioAvatarMode='portrait', studioPhotoMode='scene';
 function studioImageButtons(mode=''){
- return ['portrait','photo','edit','library'].map(label=>'<button type="button" class="button" data-studio-image-page="'+label+'"'+(mode?' aria-pressed="'+(label==='photo'? mode!=='portrait':label===mode)+'"':'')+'>'+label+'</button>').join('');
-}
-function studioPhotoVariants(){
- return studioAvatarMode==='portrait'?'':'<div class="studio-photo-variants" role="group" aria-label="photo drafts">'+['scene','casual'].map(label=>'<button type="button" class="ghost tiny" data-studio-avatar="'+label+'" aria-pressed="'+(studioAvatarMode===label)+'">'+label+'</button>').join('')+'</div>';
+ const pages=[['style','style'],['library','library'],['editor','edit'],['portrait','portrait'],['scene','scene'],['casual','casual']];
+ return '<div class="studio-home-grid" role="group" aria-label="image creation">'+pages.map(([label,page])=>'<button type="button" class="button" data-studio-image-page="'+page+'"'+(mode===page?' aria-current="page"':'')+'>'+label+'</button>').join('')+'</div>';
 }
 async function studioOpenPhotoEdit(button){
  await flush();
@@ -1261,7 +1253,7 @@ async function swipeSet(id,status,record=true){if(swipeBusy)return;const x=libRe
 root.addEventListener('change',e=>{if(e.target.dataset.swipeChange)swipeSet(e.target.dataset.swipeChange,e.target.value)});
 root.addEventListener('click',async e=>{if(viewName!=='library')return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id==='swipeStart'){swipeStart();return}if(!$('#swipeBody')||swipeBusy)return;if(b.id==='swipeExit'){await renderLibrary();return}if(d.swipeDecision){const id=swipeScope.find(id=>libRecords.some(a=>a.id===id&&!a.sortStatus));if(id)await swipeSet(id,d.swipeDecision);return}if(d.swipeBucket){swipeBucket=d.swipeBucket;swipeReview=true;swipeDraw();return}if(b.id==='swipeReview'){swipeReview=!swipeReview;swipeDraw();return}if(b.id==='swipeUndo'){const last=swipeUndo.pop();if(last){swipeReview=false;await swipeSet(last[0],last[1],false)}return}if(b.id==='swipeDelete'){const rows=libRecords.filter(a=>swipeScope.includes(a.id)&&a.sortStatus==='reject');if(!confirm('Permanently delete '+rows.length+' rejected images from Studio? Original phone photos are unaffected.'))return;swipeBusy=true;try{for(const a of rows){await libTx('delete',a.id);libRecords=libRecords.filter(x=>x.id!==a.id);libSelected.delete(a.id)}swipeUndo=[];swipeDraw()}catch(err){toast(err.message)}finally{swipeBusy=false}}});
 
-async function renderLibrary(){bindHeaderBack('avatar library');root.innerHTML='<div class="row spread"><h1>avatar library</h1><label class="filelabel">+ add avatars<input id="libImport" type="file" accept="image/*" multiple></label></div><div class="row"><input id="libSearch" type="search" placeholder="search…"><button class="ghost" id="libAlbums">albums</button><button class="button" id="swipeStart">swipe &amp; sort</button></div><div class="promptchips" id="libFilters"></div><div id="libContent"></div>';try{libRecords=await libTx('getAll');if(viewName!=='library')return;libDraw()}catch(e){toast('Library storage unavailable: '+e.message)}}
+async function renderLibrary(){bindHeaderBack('avatar library');root.innerHTML='<nav class="image-hub-top" aria-label="image tools">'+studioImageButtons('library')+'</nav><div class="row spread"><h1>avatar library</h1><label class="filelabel">+ add avatars<input id="libImport" type="file" accept="image/*" multiple></label></div><div class="row"><input id="libSearch" type="search" placeholder="search…"><button class="ghost" id="libAlbums">albums</button><button class="button" id="swipeStart">swipe &amp; sort</button></div><div class="promptchips" id="libFilters"></div><div id="libContent"></div>';try{libRecords=await libTx('getAll');if(viewName!=='library')return;libDraw()}catch(e){toast('Library storage unavailable: '+e.message)}}
 function libDraw(){if(viewName!=='library'||!$('#libContent'))return;libRelease();const imgs=libRecords.filter(x=>x.kind==='image'),collections=libRecords.filter(x=>x.kind==='collection');$('#libSearch').value=libQuery;$('#libFilters').innerHTML=['all','available','linked','favorites','untagged','archive','maybe','reject','keep'].map(x=>'<button class="chip '+(libFilter===x&&!libAlbum?'on':'')+'" data-lib-filter="'+x+'">'+x+'</button>').join('');
 const host=$('#libContent');if(libAlbum==='albums'){host.innerHTML='<div class="row spread"><h2>character albums</h2><button class="ghost tiny" data-lib-new>+ collection</button></div>'+projects.map(p=>'<button class="button" style="margin:3px" data-lib-album="p:'+esc(p.id)+'">'+esc(libName(p))+' · '+imgs.filter(x=>x.links.includes(p.id)).length+'</button>').join('')+'<h2 style="margin-top:20px">collections</h2>'+collections.map(c=>'<button class="button" style="margin:3px" data-lib-album="c:'+esc(c.id)+'">'+esc(c.name)+' · '+imgs.filter(x=>x.collections.includes(c.id)).length+'</button>').join('');return}
 let list=imgs.filter(x=>{if(libAlbum.startsWith('p:')&&!x.links.includes(libAlbum.slice(2)))return false;if(libAlbum.startsWith('c:')&&!x.collections.includes(libAlbum.slice(2)))return false;if(!libAlbum&&['archive','maybe','reject','keep'].includes(libFilter)&&x.sortStatus!==libFilter)return false;if(!libAlbum&&libFilter==='all'&&['archive','reject'].includes(x.sortStatus))return false;if(!libAlbum&&libFilter==='available'&&x.links.length)return false;if(!libAlbum&&libFilter==='linked'&&!x.links.length)return false;if(!libAlbum&&libFilter==='favorites'&&!x.favorite)return false;if(!libAlbum&&libFilter==='untagged'&&x.tags.length)return false;return [x.name,...x.tags,...x.links.map(id=>libName(projects.find(p=>p.id===id)||{})),...x.collections.map(id=>collections.find(c=>c.id===id)?.name||'')].join(' ').toLowerCase().includes(libQuery.toLowerCase())}).sort((a,b)=>b.created-a.created);
@@ -1274,7 +1266,7 @@ root.addEventListener('click',async e=>{if(viewName!=='library')return;const b=e
 
 function renderAvatarHub(){viewName='avatarhub';bindHeaderBack('image hub','catalog');if(!avatarWorkspace)avatarWorkspace=freshAvatarWorkspace();
  root.innerHTML=`<div class="ap-page image-hub-v2"><div class="image-hub-top"><h1 class="image-sr-only">image hub</h1>
- <div class="image-mode-tabs" role="group" aria-label="image modes">${studioImageButtons(studioAvatarMode)}</div>${studioPhotoVariants()}</div>
+ ${studioImageButtons(studioAvatarMode)}</div>
  <div id="imageCreatorMount"></div></div>`;mountImageCreator(document.getElementById('imageCreatorMount'));setFlag('✓ opgeslagen',true)
 }
 function avatarIdentityHtml(){const i=avatarIdentity();return i?`<div class="ap-id-photo">${i.avatars?.main?`<img src="${i.avatars.main}" alt="Face reference voor ${esc(i.name||'identity')}">`:'<span aria-hidden="true">◯</span>'}</div><div class="ap-id-text"><b>${esc(i.name||'Unnamed identity')}</b><small>${esc(i.appearance?.trim()||'No fixed face description yet')}</small></div><button class="ghost tiny" data-ap-action="passport">Open ↗</button>`:`<div class="ap-id-empty"><span>◯</span><div><b>No face reference selected</b><small>Gebruik een bestaand paspoort, of ontwerp een losse avatar.</small></div></div>`}
@@ -1470,15 +1462,14 @@ function studioCharacterWorkButtons(){
 }
 function renderStyleWorkspace(){
  studioBar('style');
- root.innerHTML='<section class="studio-home-shelf"><h1 class="studio-home-title">style</h1><p class="hint">A place for visual references. This workspace is not built yet.</p></section>';
+ root.innerHTML='<nav class="image-hub-top" aria-label="image tools">'+studioImageButtons('style')+'</nav><section class="studio-home-shelf"><h1 class="studio-home-title">style</h1><p class="hint">A place for visual references. This workspace is not built yet.</p></section>';
 }
 function renderCatalog(){
  viewName='catalog';currentKind='';if(moreObserver){moreObserver.disconnect();moreObserver=null}
  studioBar('');
  const archive=studioHomeProjects('archive',projects,'');
- const images=[['style','style'],['library','library'],['editor','edit'],['portrait','portrait'],['scene','scene'],['casual','casual']];
  root.innerHTML=studioProfileHTML()+
-   '<section class="studio-home-shelf studio-avatar-shelf"><h2>avatar studio</h2><h3>image creation</h3><div class="studio-home-grid" role="group" aria-label="image creation">'+images.map(([label,page])=>'<button type="button" class="button" data-studio-image-page="'+page+'">'+label+'</button>').join('')+'</div></section>'+
+   '<section class="studio-home-shelf"><h2>image creation</h2>'+studioImageButtons()+'</section>'+
    '<section class="studio-home-shelf"><h2>character creation</h2>'+studioCharacterWorkButtons()+'</section>'+
    '<section class="studio-home-shelf"><div class="studio-collection-heading"><h2>character collection</h2><div class="studio-view-toggle" role="group" aria-label="collection view">'+['list','thumbs'].map(v=>'<button type="button" class="button" data-studio-view="'+v+'" aria-pressed="'+(studioCollectionView===v)+'">'+v+'</button>').join('')+'</div></div><div class="studio-home-grid" role="group" aria-label="collection">'+studioCollectionModes.map(k=>'<button type="button" class="button" data-studio-collection="'+k+'" aria-pressed="'+(studioHomeMode===k)+'">'+k+'</button>').join('')+'</div><input class="studio-home-search" type="search" id="search" placeholder="search…" value="'+esc(search)+'" aria-label="Search characters"><div id="catalogResults"></div>'+
    (archive.length?'<details class="studio-home-archive"><summary>archived · '+archive.length+'</summary>'+studioHomeList(archive,'archive')+'</details>':'')+'</section>';
@@ -1625,33 +1616,41 @@ function writerMoreCommand(el,kind,node){
  }
 }
 
-let studioDockFitFrame=0;
+let studioDockFitTimer=0,studioDockFitKey='';
+const studioIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function studioDockViewport(){
  const v=window.visualViewport,h=document.documentElement.clientHeight;
- const inset=v&&v.scale===1?Math.max(0,h-v.height-v.offsetTop):0;
- const keyboard=!!v&&v.scale===1&&h-v.height>90;
- const css=document.documentElement.style;
- css.setProperty('--studio-keyboard',inset+'px');
- css.setProperty('--studio-dock-limit',Math.max(100,Math.round((v?.height||h)*0.46))+'px');
- const dock=root.querySelector('.studio-writing-dock');if(!dock)return;
- const active=document.activeElement,field=document.getElementById(dock.dataset.target);
+ const keyboardSize=v&&v.scale===1?Math.max(0,Math.round(h-v.height)):0;
+ const keyboard=keyboardSize>90,vtop=v?.offsetTop||0;
+ const dock=root.querySelector('.studio-writing-dock');if(!dock){clearTimeout(studioDockFitTimer);studioDockFitKey='';return;}
+ const css=document.documentElement.style,active=document.activeElement,field=document.getElementById(dock.dataset.target);
+ const set=(name,value)=>{const pixels=value+'px';if(css.getPropertyValue(name)!==pixels)css.setProperty(name,pixels)};
  const show=!!field&&(active===field||dock.contains(active))&&(keyboard||!matchMedia('(pointer:coarse)').matches);
- dock.hidden=!show;
+ if(dock.hidden===show)dock.hidden=!show;
  root.querySelectorAll('[data-studio-writing-active]').forEach(x=>{if(x!==field||!show||!keyboard)x.removeAttribute('data-studio-writing-active')});
- cancelAnimationFrame(studioDockFitFrame);
- if(!show)return;
- css.setProperty('--studio-bar-height',dock.offsetHeight+'px');
- if(!keyboard||active!==field)return;
- const vtop=v?.offsetTop||0,top=Math.max(vtop,Math.min(vtop+90,head.getBoundingClientRect().bottom))+6;
- const bottom=dock.getBoundingClientRect().top-6;
- if(field.tagName==='TEXTAREA'&&bottom-top>48){css.setProperty('--studio-writing-height',Math.floor(bottom-top)+'px');field.setAttribute('data-studio-writing-active','')}
- studioDockFitFrame=requestAnimationFrame(()=>{
-  if(document.activeElement!==field||dock.hidden)return;
+ if(!show){clearTimeout(studioDockFitTimer);studioDockFitKey='';return;}
+ const clearance=keyboard&&studioIsIOS?30:0;
+ set('--studio-keyboard',keyboard?Math.max(0,Math.round(keyboardSize-vtop))+clearance:0);
+ set('--studio-keyboard-size',keyboard?keyboardSize+clearance:0);
+ set('--studio-dock-limit',Math.max(100,Math.round((v?.height||h)*0.46)));
+ const dockHeight=dock.offsetHeight;
+ set('--studio-bar-height',dockHeight);
+ if(!keyboard||active!==field){clearTimeout(studioDockFitTimer);studioDockFitKey='';return;}
+ // Resize once after the keyboard settles. Safari's own viewport panning must not retrigger page scrolling.
+ const fitKey=[field.id,keyboardSize,dockHeight,document.documentElement.clientWidth].join(':');
+ if(fitKey===studioDockFitKey)return;
+ studioDockFitKey=fitKey;
+ clearTimeout(studioDockFitTimer);
+ studioDockFitTimer=setTimeout(()=>{
+  if(document.activeElement!==field||dock.hidden||!field.isConnected)return;
+  const top=(window.visualViewport?.offsetTop||0)+8;
+  const bottom=dock.getBoundingClientRect().top-6;
+  const available=Math.floor(bottom-top);
+  if(field.tagName==='TEXTAREA'&&available>48){set('--studio-writing-height',available);if(!field.hasAttribute('data-studio-writing-active'))field.setAttribute('data-studio-writing-active','');}
   const r=field.getBoundingClientRect();
-  // Fit once with a tolerance so Safari's rounded viewport cannot bounce between edges.
-  const delta=r.height>bottom-top+2?r.top-top:r.bottom>bottom+2?r.bottom-bottom:r.top<top-2?r.top-top:0;
+  const delta=r.height>available?r.top-top:r.bottom>bottom+2?r.bottom-bottom:r.top<top-2?r.top-top:0;
   if(Math.abs(delta)>2)window.scrollBy({top:Math.round(delta),behavior:'instant'});
- });
+ },160);
 }
 function studioDockFor(el){
  if(!historyKey(el)){studioDockViewport();return;}
