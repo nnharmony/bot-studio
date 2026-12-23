@@ -223,7 +223,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-writing-dock:has(.writer-more-panel:not([hidden])) .dock-actions{position:relative;isolation:isolate}
 .studio-writing-dock:has(.writer-more-panel:not([hidden])) .dock-actions::before{content:"";position:absolute;inset:-3px -4px;z-index:-1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;pointer-events:none}
 .studio-writing-dock .writer-more-panel{margin-bottom:6px}
-.studio-writing-dock .writer-more-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) repeat(3,minmax(0,2.05fr));gap:2px;width:90%}
+.studio-writing-dock .writer-more-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) repeat(2,minmax(0,2.05fr));gap:2px;width:69%}
 .studio-writing-dock .writer-more-row button{min-width:0;min-height:28px;padding:2px;border:1px solid #a47796;border-radius:999px;background:var(--panel2);color:var(--text);font-size:clamp(11px,2.85vw,13px);font-weight:500;white-space:nowrap}
 .studio-writing-dock .writer-more-toggle[aria-expanded=true]{background:var(--soft)}
 .studio-writing-dock .writer-symbols:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;padding-top:5px}
@@ -1558,7 +1558,7 @@ function historyKey(el){
 const studioWriterSymbols=['♡','♥︎','୨୧','☆','✦','✧','♪','∞','·','…','—','<3'];
 function writerMoreHtml(target){
  const t=esc(target), button=(kind,label)=>'<button type="button" class="button" data-writer-more="'+kind+'" data-target="'+t+'">'+label+'</button>';
- return '<section class="writer-more-panel" aria-label="extra writing tools" hidden><div class="writer-more-row">'+button('bold','****')+button('brackets','[]')+button('dictionary','dictionary')+button('translate','translate')+button('symbols','symbols')+'</div><div class="writer-symbols" role="group" aria-label="text symbols" hidden>'+studioWriterSymbols.map(x=>'<button type="button" class="button" data-writer-more="insert" data-writer-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
+ return '<section class="writer-more-panel" aria-label="extra writing tools" hidden><div class="writer-more-row">'+button('bold','****')+button('brackets','[]')+button('translate','translate')+button('symbols','symbols')+'</div><div class="writer-symbols" role="group" aria-label="text symbols" hidden>'+studioWriterSymbols.map(x=>'<button type="button" class="button" data-writer-more="insert" data-writer-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
 }
 function writerMoreSet(dock,open){
  const panel=dock?.querySelector('.writer-more-panel');if(!panel)return;
@@ -1571,7 +1571,7 @@ function writerMoreApply(el,start,end,left,right=''){
  const selected=el.value.slice(start,end);
  saveEditUndo(el);
  el.setRangeText(right?left+selected+right:left,start,end,'end');
- el.focus({preventScroll:true});
+ if(document.activeElement!==el)el.focus({preventScroll:true});
  if(right)el.setSelectionRange(start+left.length,start+left.length+selected.length);
  el.dispatchEvent(new Event('input',{bubbles:true}));
  rememberFieldCaret(el);
@@ -1597,26 +1597,28 @@ function writerMoreCommand(el,kind,node){
   writerMoreSet(dock,open);return;
  }
  if(kind==='symbols'){const box=panel.querySelector('.writer-symbols');box.hidden=!box.hidden;requestAnimationFrame(studioDockViewport);return}
- if(kind==='insert'&&studioWriterSymbols.includes(node.dataset.writerSymbol)){writerMoreApply(el,start,end,node.dataset.writerSymbol);writerMoreSet(dock,false);return}
+ if(kind==='insert'&&studioWriterSymbols.includes(node.dataset.writerSymbol)){writerMoreApply(el,start,end,node.dataset.writerSymbol);return}
  if(kind==='bold'||kind==='brackets'){const [left,right]=kind==='bold'?['**','**']:['[',']'];writerMoreApply(el,start,end,left,right);writerMoreSet(dock,false);return}
- if(kind==='dictionary'){
-  const valid=s=>/^[\p{L}\p{M}'’-]{1,60}$/u.test(s);
-  const word=valid(chosen.trim())?chosen.trim():'';
-  writerToolDialog('dictionary','<input type="text" aria-label="English word" placeholder="English word" maxlength="60" value="'+esc(word)+'"><a class="button" target="_blank" rel="noopener noreferrer">open Merriam-Webster</a>',dlg=>{
-   const input=dlg.querySelector('input'),link=dlg.querySelector('a');
-   const sync=()=>{const v=input.value.trim();if(valid(v)){link.href='https://www.merriam-webster.com/dictionary/'+encodeURIComponent(v);link.removeAttribute('aria-disabled')}else{link.removeAttribute('href');link.setAttribute('aria-disabled','true')}};
-   input.addEventListener('input',sync);sync();
-  });return;
- }
  if(kind==='translate'){
-  writerToolDialog('translate','<textarea aria-label="text to translate" placeholder="paste or type text" maxlength="500">'+esc(chosen.slice(0,500))+'</textarea><div class="row"><button type="button" class="button" data-translate-copy>copy text</button><button type="button" class="button" data-translate-open>translate to English</button></div>',dlg=>{
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+   if(!el.value.trim()){toast('Type something to translate.');return;}
+   if(document.activeElement!==el)el.focus({preventScroll:true});
+   if(start===end)el.select();
+   else if(el.selectionStart!==start||el.selectionEnd!==end)el.setSelectionRange(start,end);
+   rememberFieldCaret(el);
+   toast('Tap the selected text, then Translate.');
+   return;
+  }
+  const languages=[['en','English'],['nl','Dutch'],['fr','French'],['de','German'],['es','Spanish'],['it','Italian'],['pt','Portuguese'],['ja','Japanese'],['ko','Korean'],['zh-CN','Chinese'],['ar','Arabic'],['tr','Turkish'],['pl','Polish'],['uk','Ukrainian'],['ru','Russian']];
+  const options=languages.map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join('');
+  writerToolDialog('translate','<textarea aria-label="text to translate" placeholder="paste or type text" maxlength="500">'+esc(chosen.slice(0,500))+'</textarea><label>Translate to <select data-translate-language>'+options+'</select></label><div class="row"><button type="button" class="button" data-translate-copy>copy text</button><button type="button" class="button" data-translate-open>open Google Translate</button></div>',dlg=>{
    const input=dlg.querySelector('textarea'),launch=dlg.querySelector('[data-translate-open]');
    const sync=()=>launch.disabled=!input.value.trim();input.addEventListener('input',sync);sync();
    dlg.querySelector('[data-translate-copy]').addEventListener('click',()=>copyText(input.value));
    launch.addEventListener('click',()=>{
     const snippet=input.value.trim().slice(0,500);if(!snippet)return;
     const url=new URL('https://translate.google.com/');
-    url.search=new URLSearchParams({sl:'auto',tl:'en',text:snippet,op:'translate'});
+    url.search=new URLSearchParams({sl:'auto',tl:dlg.querySelector('[data-translate-language]').value,text:snippet,op:'translate'});
     window.open(url.href,'_blank','noopener,noreferrer');
    });
   });
@@ -1646,8 +1648,9 @@ function studioDockViewport(){
  studioDockFitFrame=requestAnimationFrame(()=>{
   if(document.activeElement!==field||dock.hidden)return;
   const r=field.getBoundingClientRect();
-  if(r.bottom>bottom)window.scrollBy(0,Math.ceil(r.bottom-bottom));
-  else if(r.top<top)window.scrollBy(0,Math.floor(r.top-top));
+  // Fit once with a tolerance so Safari's rounded viewport cannot bounce between edges.
+  const delta=r.height>bottom-top+2?r.top-top:r.bottom>bottom+2?r.bottom-bottom:r.top<top-2?r.top-top:0;
+  if(Math.abs(delta)>2)window.scrollBy({top:Math.round(delta),behavior:'instant'});
  });
 }
 function studioDockFor(el){
