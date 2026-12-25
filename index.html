@@ -223,7 +223,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-writing-dock:has(.writer-more-panel:not([hidden])) .dock-actions{position:relative;isolation:isolate}
 .studio-writing-dock:has(.writer-more-panel:not([hidden])) .dock-actions::before{content:"";position:absolute;inset:-3px -4px;z-index:-1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;pointer-events:none}
 .studio-writing-dock .writer-more-panel{margin-bottom:6px}
-.studio-writing-dock .writer-more-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) repeat(2,minmax(0,2.05fr));gap:2px;width:69%}
+.studio-writing-dock .writer-more-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) repeat(3,minmax(0,2.05fr));gap:3px;width:100%}
 .studio-writing-dock .writer-more-row button{min-width:0;min-height:28px;padding:2px;border:1px solid #a47796;border-radius:999px;background:var(--panel2);color:var(--text);font-size:clamp(11px,2.85vw,13px);font-weight:500;white-space:nowrap}
 .studio-writing-dock .writer-more-toggle[aria-expanded=true]{background:var(--soft)}
 .studio-writing-dock .writer-symbols:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;padding-top:5px}
@@ -257,7 +257,7 @@ label.fieldlabel{font-size:12px;font-weight:600;letter-spacing:.005em}
 .studio-home-grid button[aria-pressed=true]{background:var(--soft);border-color:#90769a;color:var(--text)}
 .studio-home-creation{grid-template-columns:repeat(3,minmax(0,1fr))}.studio-project-option{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.studio-project-option .studio-project-toggle{width:auto;min-width:76px;min-height:34px;padding:4px 10px;font-size:12px}.studio-project-option .studio-project-toggle[aria-pressed="true"]{border-color:var(--line2);background:var(--panel2)}
 .studio-project-delete{margin-top:14px}
-#apphead{display:block}
+#apphead{display:block;padding-top:calc(6px + env(safe-area-inset-top,0px))!important}
 .studio-shortcuts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:min(100%,390px);margin-inline:auto}
 .studio-shortcuts .studio-shortcut{position:relative;display:grid;place-items:center;min-width:0;min-height:38px;border:0;border-radius:8px;padding:0;background:transparent;color:var(--text);text-decoration:none}
 .studio-shortcut::before{content:"";position:absolute;inset:auto;width:min(100%,33px);aspect-ratio:1;border:1px solid var(--line);border-radius:50%;background:var(--panel);pointer-events:none}
@@ -1549,7 +1549,7 @@ function historyKey(el){
 const studioWriterSymbols=['♡','♥︎','୨୧','☆','✦','✧','♪','∞','·','…','—','<3'];
 function writerMoreHtml(target){
  const t=esc(target), button=(kind,label)=>'<button type="button" class="button" data-writer-more="'+kind+'" data-target="'+t+'">'+label+'</button>';
- return '<section class="writer-more-panel" aria-label="extra writing tools" hidden><div class="writer-more-row">'+button('bold','****')+button('brackets','[]')+button('translate','translate')+button('symbols','symbols')+'</div><div class="writer-symbols" role="group" aria-label="text symbols" hidden>'+studioWriterSymbols.map(x=>'<button type="button" class="button" data-writer-more="insert" data-writer-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
+ return '<section class="writer-more-panel" aria-label="extra writing tools" hidden><div class="writer-more-row">'+button('bold','****')+button('brackets','[]')+button('translate','translate')+button('symbols','symbols')+button('timestamp','time stamp')+'</div><div class="writer-symbols" role="group" aria-label="text symbols" hidden>'+studioWriterSymbols.map(x=>'<button type="button" class="button" data-writer-more="insert" data-writer-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
 }
 function writerMoreSet(dock,open){
  const panel=dock?.querySelector('.writer-more-panel');if(!panel)return;
@@ -1590,6 +1590,10 @@ function writerMoreCommand(el,kind,node){
  if(kind==='symbols'){const box=panel.querySelector('.writer-symbols');box.hidden=!box.hidden;requestAnimationFrame(studioDockViewport);return}
  if(kind==='insert'&&studioWriterSymbols.includes(node.dataset.writerSymbol)){writerMoreApply(el,start,end,node.dataset.writerSymbol);return}
  if(kind==='bold'||kind==='brackets'){const [left,right]=kind==='bold'?['**','**']:['[',']'];writerMoreApply(el,start,end,left,right);writerMoreSet(dock,false);return}
+ if(kind==='timestamp'){
+  const stamp=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+  writerMoreApply(el,end,end,stamp);writerMoreSet(dock,false);return;
+ }
  if(kind==='translate'){
   if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
    if(!el.value.trim()){toast('Type something to translate.');return;}
