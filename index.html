@@ -1549,7 +1549,7 @@ function historyKey(el){
 const studioWriterSymbols=['♡','♥︎','୨୧','☆','✦','✧','♪','∞','·','…','—','<3'];
 function writerMoreHtml(target){
  const t=esc(target), button=(kind,label)=>'<button type="button" class="button" data-writer-more="'+kind+'" data-target="'+t+'">'+label+'</button>';
- return '<section class="writer-more-panel" aria-label="extra writing tools" hidden><div class="writer-more-row">'+button('bold','****')+button('brackets','[]')+button('translate','translate')+button('symbols','symbols')+button('timestamp','time stamp')+'</div><div class="writer-symbols" role="group" aria-label="text symbols" hidden>'+studioWriterSymbols.map(x=>'<button type="button" class="button" data-writer-more="insert" data-writer-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
+ return '<section class="writer-more-panel" aria-label="extra writing tools" hidden><div class="writer-more-row">'+button('bold','****')+button('brackets','[]')+button('translate','translate')+button('symbols','symbols')+button('timestamp','date stamp')+'</div><div class="writer-symbols" role="group" aria-label="text symbols" hidden>'+studioWriterSymbols.map(x=>'<button type="button" class="button" data-writer-more="insert" data-writer-symbol="'+esc(x)+'" data-target="'+t+'">'+esc(x)+'</button>').join('')+'</div></section>';
 }
 function writerMoreSet(dock,open){
  const panel=dock?.querySelector('.writer-more-panel');if(!panel)return;
@@ -1591,7 +1591,7 @@ function writerMoreCommand(el,kind,node){
  if(kind==='insert'&&studioWriterSymbols.includes(node.dataset.writerSymbol)){writerMoreApply(el,start,end,node.dataset.writerSymbol);return}
  if(kind==='bold'||kind==='brackets'){const [left,right]=kind==='bold'?['**','**']:['[',']'];writerMoreApply(el,start,end,left,right);writerMoreSet(dock,false);return}
  if(kind==='timestamp'){
-  const stamp=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+  const stamp=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
   writerMoreApply(el,end,end,stamp);writerMoreSet(dock,false);return;
  }
  if(kind==='translate'){
